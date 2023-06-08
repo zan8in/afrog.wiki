@@ -1,3 +1,5 @@
+# Targets
+
 ## Target
 
 To specify the scanning target, use the `-target` or `-t` command. The input can be a complete URL (e.g., `http(s)://example.com`) or a domain name or IP address (e.g., `192.168.66.100`, `example.com`). If the target is provided in the latter format, afrog will automatically detect the HTTP(S) protocol and fill in the correct protocol before initiating the PoC scan.
