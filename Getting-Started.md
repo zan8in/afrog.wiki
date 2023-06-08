@@ -36,7 +36,7 @@ _**If you see an error message saying:**_
 ```
 [ERR] ceye reverse service not set: /home/afrog/.config/afrog/afrog-config.yaml
 ```
-it means you need to modify the [configuration file](reverse.md#configuration).
+it means you need to modify the [configuration file](wiki/Configuration#rerverse).
 
 
 To execute a custom PoC directory, you can use the following command:
