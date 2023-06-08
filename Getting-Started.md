@@ -1,5 +1,3 @@
-# Getting Started
-
 A Security Tool for Bug Bounty, Pentest and Red Teaming.
 
 ## Installation
