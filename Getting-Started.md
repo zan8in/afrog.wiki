@@ -36,7 +36,7 @@ _**If you see an error message saying:**_
 ```
 [ERR] ceye reverse service not set: /home/afrog/.config/afrog/afrog-config.yaml
 ```
-it means you need to modify the [configuration file](wiki/Configuration#rerverse).
+it means you need to modify the [configuration file](https://github.com/zan8in/afrog/wiki/Configuration#rerverse).
 
 
 To execute a custom PoC directory, you can use the following command:
@@ -51,4 +51,4 @@ You can scan multiple URLs at the same time as well.
 afrog -T urls.txt
 ```
 
-For more information on how to use the tool, please refer to the usage documentation ([Usage](filters.md#filters)).
+For more information on how to use the tool, please refer to the usage documentation ([Usage](https://github.com/zan8in/afrog/wiki/usage/filters.md#filters)).
