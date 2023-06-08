@@ -205,7 +205,7 @@ Afrog has introduced the `monitor-target` function since version 2.3.0, which is
 By default, the `monitor-target` function is disabled. To enable this feature, please use the command `-monitor-target` 或 `-mt`.
 
 ```sh
-afrog -t https://example.com -dmt
+afrog -t https://example.com -mt
 ```
 
 ## Max Host Errors
