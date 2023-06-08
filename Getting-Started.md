@@ -31,8 +31,8 @@ By default, afrog scans all built-in PoCs, and if it finds any vulnerabilities, 
 afrog -t https://example.com
 ```
 
-details Warning occurs when running afrog
-If you see an error message saying:
+_**details Warning occurs when running afrog**_
+_**If you see an error message saying:**_
 ```
 [ERR] ceye reverse service not set: /home/afrog/.config/afrog/afrog-config.yaml
 ```
