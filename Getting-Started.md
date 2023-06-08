@@ -51,4 +51,4 @@ You can scan multiple URLs at the same time as well.
 afrog -T urls.txt
 ```
 
-For more information on how to use the tool, please refer to the usage documentation ([Usage](https://github.com/zan8in/afrog/wiki/usage/filters.md#filters)).
+For more information on how to use the tool, please refer to the usage documentation ([Usage](https://github.com/zan8in/afrog/wiki/Usage#filters)).
