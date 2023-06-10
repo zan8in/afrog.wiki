@@ -1,5 +1,3 @@
-# Configuration
-
 The first time you start afrog, it will automatically create a configuration file called `afrog-config.yaml`, which will be saved in the current user directory under `$HOME/.config/afrog/afrog-config.yaml`.
 
 ## Rerverse
