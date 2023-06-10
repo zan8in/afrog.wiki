@@ -30,7 +30,7 @@ The JNDI vulnerability refers to security vulnerabilities that exploit the JNDI 
 
 To obtain JNDI, follow these steps:
 
-- To obtain the source code and compile the JAR file, please visit the official website [github.com/r00tSe7en/JNDIMonitor](https://github.com/r00tSe7en/JNDIMonitor). Alternatively, you can go to the official afrog website [afrog/helper/jndi](https://github.com/zan8in/afrog/blob/main/helper/jndi/JNDIMonitor-2.0.1-SNAPSHOT.jar) to download the pre-compiled JAR file
+- To obtain the source code and compile the JAR file, please visit the official website [github.com/r00tSe7en/JNDIMonitor](https://github.com/r00tSe7en/JNDIMonitor). Alternatively, you can go to the official afrog website [afrog/helper/jndi](https://github.com/zan8in/afrog/tree/main/helper/jndi) to download the pre-compiled JAR file
 - Upload the `JNDIMonitor-2.0.1-SNAPSHOT.jar` file to the server (such as a VPS server), and execute the following startup command:
 
 ```sh
