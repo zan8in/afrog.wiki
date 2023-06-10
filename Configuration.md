@@ -37,4 +37,4 @@ To obtain JNDI, follow these steps:
 java -jar ./JNDIMonitor-2.0.1-SNAPSHOT.jar -i 0.0.0.0 -l 1389 -p 3456
 ```
 
-Below are example methods for writing POCs. [Please click to view](/examples/jndi-demo.html#jndi-demo).
+Below are example methods for writing POCs. [Please click to view](https://github.com/zan8in/afrog/wiki/Examples#solr-log4j-rce).
