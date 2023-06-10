@@ -194,7 +194,7 @@ expression: r0()
 
 # JNDI Demo
 
-To perform JNDI POC validation, please configure the JNDI module in the afrog-config.yaml file. [Click here](/guide/reverse.html#jndi-configuration) to configure it.
+To perform JNDI POC validation, please configure the JNDI module in the afrog-config.yaml file. [Click here](https://github.com/zan8in/afrog/wiki/Configuration#jndi-configuration) to configure it.
 
 ## Solr Log4j RCE
 Below is a brief explanation of how to use JNDI in afrog, using "solr-log4j-rce" as an example.
