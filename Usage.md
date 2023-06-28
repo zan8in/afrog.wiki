@@ -196,6 +196,15 @@ You can use this command to control the maximum number of PoCs processed in para
 afrog -t https://example.com -c 600
 ```
 
+## Smart
+
+When conducting batch asset scanning, the scanning progress slows down as the number of assets increases, and the default scanning rate seems inadequate. However, by using the "-smart" command, you can effectively address this issue. This command dynamically adjusts the scanning rate based on the number of assets being scanned, resulting in accelerated scanning progress.
+
+```sh
+afrog -t https://example.com -smart
+afrog -T url.txt -smart
+```
+
 # Optimzations
 
 ## Monitor Targets
