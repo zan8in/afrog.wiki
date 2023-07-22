@@ -94,6 +94,38 @@ rules:
 expression: r0()
 ```
 
+## Append PoC 
+
+The new feature, -append-poc / -ap, allows specifying one or multiple PoC files or directories to be merged with the built-in PoC for scanning together.
+
+```sh
+afrog -t example.com -ap ./mypocs/
+afrog -t example.com -ap ./mypocs/cve/2023-xx-xx.yaml
+```
+
+## Exclude PoC
+
+afrog v2.7.3 introduces two new commands, they are -ep (--exclude-pocs) and -epf (--exclude-pocs-file). These two commands are mainly used to exclude PoCs from the scan. POCs to exclude can be specified comma-separated or as a list of files. Excluded PoCs are based on pattern matching. Some examples are provided below to illustrate the usage of the commands in detail.
+
+Use the `-ep` command to exclude Redis, Mysql POC scans.
+
+```sh
+afrog.exe -t 127.0.0.1 -ep redis,mysql
+```
+
+You can also use the file list to add content to be excluded. First, create a file called `exclude.txt` and fill it with the following:
+```text
+redis
+php
+cnvd
+```
+
+Excuting an Code
+
+```sh
+afrog.exe -t 127.0.0.1 -epf .\exclude.txt
+```
+
 # Output
 
 ## Output
