@@ -237,6 +237,30 @@ afrog -t https://example.com -smart
 afrog -T url.txt -smart
 ```
 
+## Accurate concurrency control to enhance POC validation accuracy.
+
+In order to further enhance the accuracy of POC validation and reduce the impact caused by a large number of requests on the backlink platform, version 2.7.8 of afrog has introduced a dedicated concurrent rate control feature. This effectively disperses requests, ensuring the stability of the backlink platform and providing more accurate and reliable vulnerability scanning results.
+
+Two new parameters have been added to regulate the concurrency of reverse link POC.
+
+1. The default maximum requests per second for reverse link POC is set to 50. (Modification is not recommended)
+
+Command: 
+```
+afrog -t example.com -rrl 20
+```
+
+2. The default concurrency for reverse link POC is set to 20.
+
+Command: 
+
+```
+afrog -t example.com -c 10
+```
+
+Please note that the "smart" parameter in the new version will no longer affect the concurrency of reverse link POC.
+
+
 # Optimzations
 
 ## Monitor Targets
