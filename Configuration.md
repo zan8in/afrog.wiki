@@ -13,6 +13,9 @@ reverse:
     jndi_address: "x.x.x.x"
     ldap_port: "1389"
     api_port: "3456"
+  eye:
+    token: "1f*****d"
+    domain: "z***68.eyes.sh"
 ```
 
 `reverse` is a reverse connection platform used to verify command execution vulnerabilities that cannot be echoed back. 
@@ -38,3 +41,16 @@ java -jar ./JNDIMonitor-2.0.1-SNAPSHOT.jar -i 0.0.0.0 -l 1389 -p 3456
 ```
 
 Below are example methods for writing POCs. [Please click to view](https://github.com/zan8in/afrog/wiki/Examples#solr-log4j-rce).
+
+### Eye.sh
+
+The afrog version 2.7.8 introduces a brand-new configuration option for Eye.sh backlinks. If you wish to add configuration content related to 'eye', during usage, you have the option to manually add the 'eye' configuration. Alternatively, after deleting the afrog-config.yaml file and restarting afrog, the system will automatically generate a fresh afrog-config.yaml file, providing you with a more convenient configuration approach.
+
+Visit the official Eye.sh website for more information.
+
+```
+http://eyes.sh/
+```
+
+![image](https://github.com/zan8in/afrog/assets/4088460/b68ed25b-784f-48eb-a4b0-c68118164eeb)
+
