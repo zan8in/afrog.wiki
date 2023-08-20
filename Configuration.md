@@ -27,6 +27,9 @@ To obtain ceye, follow these steps:
 - Log in and go to the personal settings page.
 - Copy the `domain` and `api-key` and correctly configure them in the `afrog-config.yaml` file.
 
+![image](https://github.com/zan8in/afrog/assets/4088460/2f7f03fe-9f96-4c94-a0fe-3341294c3d29)
+
+
 ### JNDI Configuration
 
 The JNDI vulnerability refers to security vulnerabilities that exploit the JNDI (Java Naming and Directory Interface) functionality in Java applications. This type of vulnerability can lead to remote code execution or other security issues.
@@ -41,6 +44,9 @@ java -jar ./JNDIMonitor-2.0.1-SNAPSHOT.jar -i 0.0.0.0 -l 1389 -p 3456
 ```
 
 Below are example methods for writing POCs. [Please click to view](https://github.com/zan8in/afrog/wiki/Examples#solr-log4j-rce).
+
+![image](https://github.com/zan8in/afrog/assets/4088460/3918cc3a-b794-4c71-8929-c15809e5c941)
+
 
 ### Eye.sh
 
