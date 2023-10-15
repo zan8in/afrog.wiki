@@ -378,6 +378,38 @@ afrog -web
 
 ## Dingtalk
 Start Dingtalk Webhook
+
 ```sh
 afrog -t example.com -dingtalk
 ```
+
+To enable DingTalk vulnerability push function, you need to add the following parameters to the afrog configuration file (afrog-config.yaml):
+```yaml
+webhook:
+  dingtalk:
+    tokens:
+    - "051089e**********65c6b6aa"
+    - "1f7f537**********0230ce20"
+    at_mobiles:
+    - ""
+    at_all: false
+    range: high,critical
+```
+**Parameter Description:**
+
+* Tokens: This is the access_token of the DingTalk robot. Tokens are limited to the number of messages per unit time for a single robot. If necessary, multiple tokens can be initialized and randomly sent to one of the robots when sending a message.
+
+* at_mobiles: Optional parameter, used to specify the group members to @. Leave it blank to not @ anyone.
+
+* at_all: Optional parameter, set to true to indicate @everyone.
+
+* range: Vulnerability notification range, the default is high and critical. Only these vulnerabilities will push messages.
+
+Finally, the complete configuration of afrog-config.yaml is as shown in the figure
+
+![image](https://github.com/zan8in/afrog/assets/4088460/1627eeae-04ca-4d56-a07c-a4b16879039d)
+
+
+**Tutorial**
+
+[afrog 钉钉漏洞推送，一键提前发现漏洞](https://mp.weixin.qq.com/s/87jGrcz3ZFHc3a97TX74xQ)
