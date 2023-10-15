@@ -367,3 +367,15 @@ Here is an example `proxy_file.txt` file:
 http://127.0.0.1:1082
 socks5://127.0.0.1:1081
 ```
+
+## Server
+Start a Web Server
+```sh
+afrog -web
+```
+
+## Webhook
+Start Dingtalk Webhook
+```sh
+afrog -t example.com -dingtalk
+```
