@@ -1,6 +1,8 @@
 The first time you start afrog, it will automatically create a configuration file called `afrog-config.yaml`, which will be saved in the current user directory under `$HOME/.config/afrog/afrog-config.yaml`.
 
-## Rerverse
+## Configuration file
+
+The first time you start afrog, it will automatically create a configuration file called `afrog-config.yaml`, which will be saved in the current user directory under `$HOME/.config/afrog/afrog-config.yaml`.
 
 Here is an example config file:
 
@@ -8,17 +10,27 @@ Here is an example config file:
 reverse:
   ceye:
     api-key: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    domain: "xxxxxx.ceye.io"
-  jndi:
-    jndi_address: "x.x.x.x"
-    ldap_port: "1389"
-    api_port: "3456"
-  eye:
-    token: "1f*****d"
-    domain: "z***68.eyes.sh"
+    domain: "xxxxxx.cey2e.io"
+  dnslogcn:
+    domain: dnslog.cn
+  jndi: (Deprecated)
+    jndi_address: ""
+    ldap_port: ""
+    api_port: ""
+  eye: (Deprecated)
+    host: ""
+    token: ""
+    domain: ""
+  alphalog:
+    domain: dnslogxx.sh
+    api_url: "http://dnslogxx.sh/"
+  xray:
+    x_token: "xraytest"
+    domain: dnslogxx.sh
+    api_url: "http://x.x.0.x:8777"
 ```
 
-`reverse` is a reverse connection platform used to verify command execution vulnerabilities that cannot be echoed back. 
+`reverse` is a reverse connection platform used to verify command execution vulnerabilities that cannot be echoed back. Currently, only ceye can be used for verification. 
 
 ### Ceye Configuration
 To obtain ceye, follow these steps:
@@ -26,11 +38,19 @@ To obtain ceye, follow these steps:
 - Go to the [ceye.io](http://ceye.io/) website and register an account.
 - Log in and go to the personal settings page.
 - Copy the `domain` and `api-key` and correctly configure them in the `afrog-config.yaml` file.
+### Dnslogcn
+No configuration required, but unstable
+[dnslog.cn](http://dnslog.cn/)
 
-![image](https://github.com/zan8in/afrog/assets/4088460/2f7f03fe-9f96-4c94-a0fe-3341294c3d29)
+### Alphalog
+Need to build services
+[alphalog](https://github.com/AlphabugX/Alphalog)
 
+### Xray
+Need to build services
+[xray](https://docs.xray.cool/tools/xray/advanced/reverse)
 
-### JNDI Configuration
+### JNDI Configuration (Deprecated)
 
 The JNDI vulnerability refers to security vulnerabilities that exploit the JNDI (Java Naming and Directory Interface) functionality in Java applications. This type of vulnerability can lead to remote code execution or other security issues.
 
@@ -44,19 +64,4 @@ java -jar ./JNDIMonitor-2.0.1-SNAPSHOT.jar -i 0.0.0.0 -l 1389 -p 3456
 ```
 
 Below are example methods for writing POCs. [Please click to view](https://github.com/zan8in/afrog/wiki/Examples#solr-log4j-rce).
-
-![image](https://github.com/zan8in/afrog/assets/4088460/3918cc3a-b794-4c71-8929-c15809e5c941)
-
-
-### Eye.sh
-
-The afrog version 2.7.8 introduces a brand-new configuration option for Eye.sh backlinks. If you wish to add configuration content related to 'eye', during usage, you have the option to manually add the 'eye' configuration. Alternatively, after deleting the afrog-config.yaml file and restarting afrog, the system will automatically generate a fresh afrog-config.yaml file, providing you with a more convenient configuration approach.
-
-Visit the official Eye.sh website for more information.
-
-```
-http://eyes.sh/
-```
-
-![image](https://github.com/zan8in/afrog/assets/4088460/b68ed25b-784f-48eb-a4b0-c68118164eeb)
 
