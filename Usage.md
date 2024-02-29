@@ -413,3 +413,15 @@ Finally, the complete configuration of afrog-config.yaml is as shown in the figu
 **Tutorial**
 
 [afrog 钉钉漏洞推送，一键提前发现漏洞](https://mp.weixin.qq.com/s/87jGrcz3ZFHc3a97TX74xQ)
+
+## OOB
+In the new version, we have introduced the `-oob` parameter, allowing users to specify the anti-connection platform used for scanning. Currently, the anti-connection platforms supported by afrog include ceyeio, dnslogcn, alphalog (self-built), and eyes (self-built). We will also gradually add support for more anti-connection platforms, and users are also welcome to recommend other anti-connection platforms.
+
+```
+afrog -t example.com -oob dnslogcn  //  dnslog.cn
+afrog -t example.com -oob alphalog   // alphalog
+afrog -t example.com -oob xray     //  xray
+afrog -t example.com                // ceyeio
+```
+
+How to write PoCs：[How to write PoCs](https://github.com/zan8in/afrog/blob/main/afrog-helper-function.md#oob)
