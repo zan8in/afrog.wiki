@@ -414,7 +414,8 @@ Finally, the complete configuration of afrog-config.yaml is as shown in the figu
 
 [afrog 钉钉漏洞推送，一键提前发现漏洞](https://mp.weixin.qq.com/s/87jGrcz3ZFHc3a97TX74xQ)
 
-## OOB
+# OOB Out of Band
+## oob
 In the new version, we have introduced the `-oob` parameter, allowing users to specify the anti-connection platform used for scanning. Currently, the anti-connection platforms supported by afrog include ceyeio, dnslogcn, alphalog (self-built), and eyes (self-built). We will also gradually add support for more anti-connection platforms, and users are also welcome to recommend other anti-connection platforms.
 
 ```
