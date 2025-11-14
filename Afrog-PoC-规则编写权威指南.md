@@ -1,5 +1,3 @@
-# Afrog POC 规则编写权威指南
-
 <div style="display: flex; gap: 24px; align-items: flex-start;">
 <!-- 左侧导航 -->
 <nav style="min-width: 260px; max-width: 260px; background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; position: sticky; top: 16px;">
