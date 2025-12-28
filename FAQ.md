@@ -90,3 +90,27 @@ To add afrog to the environment variable in **Linux/macOS**, you can follow thes
 - **扫很多分散目标**：优先用 `-rate-limit`（简单、效果直观）
 - **扫少量目标/单点压力大/影响上网**：优先用 `--req-limit-per-target` 或 `--balanced/--polite`（更对症）
 - **不想调参**：用 `--auto-req-limit`（自动兜底）
+
+### brute 会发多少请求？如何避免组合爆炸？
+
+`brute` 是规则级枚举能力，支持对一个或多个变量做枚举：
+- `mode: clusterbomb` 会做笛卡尔积组合，请求量 = 各列表长度相乘
+- `mode: pitchfork` 会按索引对齐组合，请求量 = min(各列表长度)
+
+为避免组合爆炸带来的扫描变慢/目标限流/误封，建议开启运行时硬阈值：
+
+```sh
+afrog -t https://example.com --brute-max-requests 2000
+```
+
+默认 `--brute-max-requests` 为 5000，设置为 0 表示不限制。
+
+### brute 的 commit / continue 怎么选？
+
+- `continue: false`：一旦命中就停止枚举（更快、更省请求）
+- `continue: true`：命中后继续枚举（用于需要统计/比对，或希望拿到最后一次命中）
+
+`commit` 用于决定命中后保留哪一次尝试的变量与 request/response：
+- `winner`/`first`：保留首次命中（默认）
+- `last`：保留最后一次命中（常与 `continue: true` 配合）
+- `none`：不保留 brute payload 变量，但保留命中的 request/response（减少对后续规则的变量污染）
