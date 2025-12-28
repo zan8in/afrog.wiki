@@ -339,6 +339,18 @@ This attribute specifies the duration (in seconds) for waiting time before the H
 afrog -t https://example.com -timeout 30
 ```
 
+## Brute Max Requests
+
+Some PoCs use `brute` in a rule to enumerate payload combinations (e.g., paths/users/passwords). To prevent combinational explosion, afrog provides a hard cap for the maximum requests per rule in brute mode.
+
+- Flag: `--brute-max-requests`
+- Default: `5000`
+- Set to `0` to disable the cap
+
+```sh
+afrog -t https://example.com --brute-max-requests 2000
+```
+
 ## Silent
 
 During the scanning process, the `Silent` feature only outputs vulnerability results to the cmd console without displaying unnecessary details like the scanning progress. By default, this feature is turned off.
