@@ -361,6 +361,65 @@ rules:
 - 请求变量（只读）：`request.url`, `request.url.host`, `request.url.path`, `request.url.query`
 - 响应变量：`response.status`, `response.body`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`, `response.raw`（字节流）
 
+### Brute 字典枚举（规则级）
+`brute` 用于在**单条规则**内对一个或多个变量做枚举，从而自动发起多次请求并复用同一套 `expression` 校验逻辑。典型用途是：
+- 常见路径探测（phpinfo、备份文件、管理后台等）
+- 简单口令尝试（弱口令 / 默认口令）
+- 参数枚举（id、page、action 等）
+
+基础写法（单变量枚举）：
+```yaml
+rules:
+  r0:
+    brute:
+      mode: clusterbomb
+      commit: winner
+      continue: false
+      p:
+        - /phpinfo.php
+        - /info.php
+        - /test.php
+    request:
+      method: GET
+      path: "{{p}}"
+    expression: response.status == 200 && response.body.bcontains(b"PHP Version")
+expression: r0()
+```
+
+多变量枚举：
+- `mode: clusterbomb`：按变量顺序做笛卡尔积组合（请求量=各列表长度相乘）
+- `mode: pitchfork`：按索引对齐组合（请求量=min(各列表长度)）
+```yaml
+rules:
+  r0:
+    brute:
+      mode: pitchfork
+      commit: last
+      continue: true
+      username:
+        - admin
+        - root
+      password:
+        - admin
+        - 123456
+    request:
+      method: POST
+      path: /login
+      body: "u={{username}}&p={{password}}"
+    expression: response.status == 302
+expression: r0()
+```
+
+`commit` / `continue` 语义（决定命中后“保留哪一次尝试”的变量与 request/response）：
+- `commit: winner` / `first`：保留**首次命中**的那次变量与 request/response（默认）
+- `commit: last`：保留**最后一次命中**的那次变量与 request/response（通常配合 `continue: true`）
+- `commit: none`：不保留 brute payload 变量，但仍保留命中的 request/response（避免污染后续规则）
+- `continue: false`：一旦命中就停止枚举；`continue: true`：命中后继续枚举
+
+运行时保护：
+- `--brute-max-requests`：限制每条规则 brute 的最大请求数（默认 5000，设置为 0 表示不限制）
+- 规则对应的截断标记：`__brute_truncated_<rule>`（bool），例如 `__brute_truncated_r0`
+
 ---
 
 ## 🚀 高级应用

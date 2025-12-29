@@ -197,13 +197,17 @@ afrog -t https://example.com -S high,critical
 
 # Rate Limits
 
-Afrog provides two rate limiting commands, one for executing PoCs in parallel, and the other for limiting the number of requests per second. The following are examples of each command along with their description.
+Afrog provides multiple rate limiting commands. The following are examples of each command along with their description.
 
 1. Rate-Limit (-rl)
 
     Control the total number of request to send per seconds
 
-2. Concurrency (-c)
+2. Req-Limit-Per-Target (-rlt)
+
+    Control the maximum number of requests per second per target (host:port)
+
+3. Concurrency (-c)
 
     Control the number of PoCs to process in parallel
 
@@ -226,6 +230,44 @@ You can use this command to control the maximum number of PoCs processed in para
 
 ```sh
 afrog -t https://example.com -c 600
+```
+
+## Req Limit Per Target
+
+`req-limit-per-target` limits the maximum number of requests per second for a single target (host:port). Setting it to `0` disables this limiter.
+
+```sh
+afrog -T urls.txt -rlt 15
+```
+
+## Per-target Presets
+
+Afrog provides three presets to set `req-limit-per-target` without manual tuning. Only one of `-rlt/--auto-req-limit/--polite/--balanced/--aggressive` can be used at a time.
+
+1. Polite (--polite)
+
+    Set `req-limit-per-target` to a low value (5 rps per host:port)
+
+2. Balanced (--balanced)
+
+    Set `req-limit-per-target` to a moderate value (15 rps per host:port)
+
+3. Aggressive (--aggressive)
+
+    Set `req-limit-per-target` to a higher value (50 rps per host:port)
+
+```sh
+afrog -T urls.txt --polite
+afrog -T urls.txt --balanced
+afrog -T urls.txt --aggressive
+```
+
+## Auto Req Limit
+
+`--auto-req-limit` automatically sets (and may adjust) the per-target request limit during scanning to reduce the need for manual tuning.
+
+```sh
+afrog -T urls.txt --auto-req-limit
 ```
 
 ## Smart
@@ -295,6 +337,18 @@ This attribute specifies the duration (in seconds) for waiting time before the H
 
 ```sh
 afrog -t https://example.com -timeout 30
+```
+
+## Brute Max Requests
+
+Some PoCs use `brute` in a rule to enumerate payload combinations (e.g., paths/users/passwords). To prevent combinational explosion, afrog provides a hard cap for the maximum requests per rule in brute mode.
+
+- Flag: `--brute-max-requests`
+- Default: `5000`
+- Set to `0` to disable the cap
+
+```sh
+afrog -t https://example.com --brute-max-requests 2000
 ```
 
 ## Silent
