@@ -35,6 +35,7 @@ Notes:
 ## Enable PortScan
 ```sh
 afrog -t 1.2.3.4 -ps
+afrog -t 1.2.3.4/24 -ps
 afrog -T targets.txt -ps
 ```
 
