@@ -24,6 +24,37 @@ http://hackerone.com
 ...
 ```
 
+# PortScan (Pre-scan)
+When `-ps/--portscan` is enabled, afrog performs a lightweight port pre-scan on input assets before running PoCs. Any open ports found will be appended back into the scan target set as `host:port`, so subsequent PoC rules can run against the correct network endpoints.
+
+Notes:
+- The pre-scan input is derived from your targets. URLs/hosts/host:port/CIDR/IP ranges are supported. For URLs, only the host part is used for pre-scan.
+- Port pre-scan runs before PoC execution. It can be used together with `-t` or `-T`.
+- In non-SDK CLI mode, open ports are printed as `host:port` during scanning.
+
+## Enable PortScan
+```sh
+afrog -t 1.2.3.4 -ps
+afrog -T targets.txt -ps
+```
+
+## Configure Ports
+```sh
+afrog -t 1.2.3.4 -ps -p top
+afrog -t 1.2.3.4 -ps -p full
+afrog -t 1.2.3.4 -ps -p 80,443,8080
+afrog -t 1.2.3.4 -ps -p 1-1024
+```
+
+## PortScan Flags
+- `-ps, --portscan`: enable pre-scan host port scanning for input assets
+- `-p, --ports`: ports definition for port pre-scan (`top`, `full`, `all`, `80,443`, `1-1024`, etc.)
+- `-Pn, --ps-skip-discovery`: skip host discovery before port pre-scan
+- `-prate, --ps-rate`: port pre-scan rate limit
+- `-ptimeout, --ps-timeout-ms`: port pre-scan timeout in milliseconds
+- `-ptries, --ps-retries`: port pre-scan retries
+- `--ps-s4-chunk`: port pre-scan s4 chunk size when ports=full
+
 # PoCs
 
 afrog automatically includes all PoCs within the binary program, eliminating the need to specify PoC files or paths. If you want to invoke or debug local PoCs, you can utilize the `-poc-file` or `-P` commands. To view the complete list of PoCs included in afrog, simply use the `poc-list` or `-pl` command. If you desire to examine the details of a specific PoC, employ the `poc-detail` or `-pd` command.
