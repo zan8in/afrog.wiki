@@ -114,3 +114,9 @@ afrog -t https://example.com --brute-max-requests 2000
 - `winner`/`first`：保留首次命中（默认）
 - `last`：保留最后一次命中（常与 `continue: true` 配合）
 - `none`：不保留 brute payload 变量，但保留命中的 request/response（减少对后续规则的变量污染）
+
+### PoC 的 info.requires / requires-mode 是做什么的？
+
+用于“指纹门控”：让高成本 PoC（弱口令/爆破/默认口令等）仅在目标命中指定指纹后执行。完整用法、strict/opportunistic 区别、以及“为什么没跑”的排障请参考：
+
+[requires 指纹门控：用法教程与问题答疑](requires-gating-guide)

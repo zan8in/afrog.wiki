@@ -60,6 +60,15 @@ afrog -t 1.2.3.4 -ps -p 1-1024
 
 afrog automatically includes all PoCs within the binary program, eliminating the need to specify PoC files or paths. If you want to invoke or debug local PoCs, you can utilize the `-poc-file` or `-P` commands. To view the complete list of PoCs included in afrog, simply use the `poc-list` or `-pl` command. If you desire to examine the details of a specific PoC, employ the `poc-detail` or `-pd` command.
 
+## requires Gating
+
+High-cost PoCs (weak password / brute force / default credential) are usually recommended to run only after a matching fingerprint is detected. Afrog supports two optional PoC metadata fields under `info`:
+
+- `requires`: required fingerprint tags (e.g. `mysql`, `ftp`, `nacos`)
+- `requires-mode`: gating mode (`strict` / `opportunistic`), default is `strict`
+
+When a PoC uses `requires-mode: strict`, disabling the fingerprint stage (via `-nf`) or failing to match the required fingerprint will cause the PoC to be skipped. See: [requires 指纹门控：用法教程与问题答疑](requires-gating-guide)
+
 
 ## PoC File
 
