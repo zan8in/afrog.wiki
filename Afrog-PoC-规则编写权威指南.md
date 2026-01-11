@@ -559,7 +559,31 @@ expression: mysql()
 - `read` 支持 `read-until`（按分隔符截断读取）与 `save-as`（保存为变量供表达式引用）
 - `read-type` 可选 `bytes/string`（否则默认保存为 `proto.Response`），便于在表达式中直接使用 bytes/string 相关函数
 
-详细用法与完整示例请参考：[TCP/SSL 多步会话 Steps（读写链路与变量保存）](../docs/TCP/SSL%20多步会话%20Steps（读写链路与变量保存）.md)
+pop3-detect.yaml 
+
+``` yaml
+request:
+  type: tcp
+  host: "{{host}}"
+  steps:
+    - read:
+        read-size: 4096
+        read-timeout: 3
+        read-until: "\r\n"
+        read-type: bytes
+        save-as: banner
+    - write:
+        data: "CAPA\r\n"
+    - read:
+        read-size: 8192
+        read-timeout: 3
+        read-until: "\r\n.\r\n"
+        read-type: bytes
+        save-as: capa
+expression: banner.bcontains(b"+OK") && capa.bcontains(b"+OK")
+```
+
+详细用法与完整示例请参考：[TCP/SSL 多步会话 Steps（读写链路与变量保存）](https://github.com/zan8in/afrog/blob/main/docs/TCP/SSL%20多步会话%20Steps（读写链路与变量保存）.md)
 
 ---
 
