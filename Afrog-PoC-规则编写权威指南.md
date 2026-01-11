@@ -553,6 +553,14 @@ rules:
 expression: mysql()
 ```
 
+#### TCP/SSL 多步会话 Steps（读写链路与变量保存）
+`tcp/ssl` 请求新增 `request.steps`，用于在同一条连接内按顺序执行多次 `read` / `write`，适合 POP3/IMAP/SMTP/Redis 等需要“先读 banner 再发命令再读结果”的协议探测与利用场景。
+
+- `read` 支持 `read-until`（按分隔符截断读取）与 `save-as`（保存为变量供表达式引用）
+- `read-type` 可选 `bytes/string`（否则默认保存为 `proto.Response`），便于在表达式中直接使用 bytes/string 相关函数
+
+详细用法与完整示例请参考：[TCP/SSL 多步会话 Steps（读写链路与变量保存）](../docs/TCP/SSL%20多步会话%20Steps（读写链路与变量保存）.md)
+
 ---
 
 ## 💡 实战案例
