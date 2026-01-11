@@ -47,6 +47,9 @@ afrog -t 1.2.3.4 -ps -p 80,443,8080
 afrog -t 1.2.3.4 -ps -p 1-1024
 ```
 
+Note:
+- When `-p/--ports` is set to a custom ports list/range (e.g. `80,443` or `1-1024`), afrog will scan `top` ports in addition to the custom ports.
+
 ## PortScan Flags
 - `-ps, --portscan`: enable pre-scan host port scanning for input assets
 - `-p, --ports`: ports definition for port pre-scan (`top`, `full`, `all`, `80,443`, `1-1024`, etc.)
