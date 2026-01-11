@@ -120,3 +120,38 @@ afrog -t https://example.com --brute-max-requests 2000
 用于“指纹门控”：让高成本 PoC（弱口令/爆破/默认口令等）仅在目标命中指定指纹后执行。完整用法、strict/opportunistic 区别、以及“为什么没跑”的排障请参考：
 
 [requires 指纹门控：用法教程与问题答疑](requires-gating-guide)
+
+### --fingerprint-filter-mode 是做什么的？什么时候需要用？
+
+用于控制“应用类 PoC（依赖 info.tags 的那些）”在**指纹证据不足**时的跳过策略，核心目标是在“漏扫风险”和“扫描效率”之间做可控取舍。
+
+它和 `info.requires/requires-mode` 的关系：
+- `info.requires/requires-mode`：是 **PoC 自己声明** 的“指纹门控”，主要用于高成本 PoC（弱口令/爆破等）。
+- `--fingerprint-filter-mode`：是 **引擎侧的过滤策略**，主要用于“应用类漏洞 PoC”，基于 `info.tags` 与指纹命中标签的关系来决定是否跳过。
+
+#### strict（默认）
+- 当本次扫描里**出现过**指纹命中（任意目标命中即可），引擎会把这些命中的标签视为“应用标签集合”。
+- 对于一个 PoC，如果它的 `info.tags` 和上述“应用标签集合”有交集，则认为它是“应用类 PoC”。
+- 如果当前目标没有任何指纹标签（没有拿到证据），则该“应用类 PoC”会对这个目标被跳过。
+
+适用场景：
+- 追求效率、减少无效请求、减少对目标/代理/带宽的压力
+- 指纹阶段比较可靠，或你更愿意相信“没有指纹证据就不跑应用 PoC”
+
+#### opportunistic
+- 仍然会在“有指纹证据但不匹配 PoC 标签”的情况下跳过（避免明显不相关的 PoC）。
+- 但当“当前目标完全没有指纹证据”时，不再跳过应用类 PoC，而是继续执行，用更多请求换更低漏报概率。
+
+适用场景：
+- 你怀疑指纹阶段会漏（例如：响应不稳定、鉴权导致指纹拿不到、协议/端口多样导致指纹覆盖不足）
+- 你更在意“少漏扫”，可以接受更多请求与更多无效尝试
+
+#### 用法示例
+
+```sh
+# 默认 strict，不需要显式设置
+afrog -T targets.txt
+
+# 降低“无指纹证据导致应用 PoC 被跳过”的漏扫风险
+afrog -T targets.txt --fingerprint-filter-mode opportunistic
+```

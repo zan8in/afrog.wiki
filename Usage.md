@@ -69,6 +69,19 @@ High-cost PoCs (weak password / brute force / default credential) are usually re
 
 When a PoC uses `requires-mode: strict`, disabling the fingerprint stage (via `-nf`) or failing to match the required fingerprint will cause the PoC to be skipped. See: [requires 指纹门控：用法教程与问题答疑](requires-gating-guide)
 
+## Fingerprint Filter Mode
+
+`--fingerprint-filter-mode` controls whether afrog should skip app-specific vulnerability PoCs for targets that have no fingerprint evidence. This option is meaningful only when the fingerprint stage is enabled (default).
+
+- `strict` (default): if a PoC is app-specific (its `info.tags` overlaps with fingerprint tags observed in this scan) and the current target has no fingerprint tags, the PoC will be skipped for this target.
+- `opportunistic`: do not skip app-specific PoCs when the current target has no fingerprint tags. If the target has fingerprint tags but none matches the PoC tags, the PoC is still skipped.
+
+This does not affect `info.requires/requires-mode` gating.
+
+```sh
+afrog -T targets.txt --fingerprint-filter-mode opportunistic
+```
+
 
 ## PoC File
 
