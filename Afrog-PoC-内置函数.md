@@ -194,6 +194,15 @@ Content-Type: application/x-www-form-urlencoded
 this is a Test
 ```
 
+### length
+
+返回字符串或字节数组的长度。
+`length` 函数被重载以支持两种主要的数据类型：`字符串 (string)` 和 `字节数组 (bytes)`，返回 int 类型。
+
+```yaml
+length(response.body) >= 1165
+```
+
 ### toUpper
 
 字符串转为大写

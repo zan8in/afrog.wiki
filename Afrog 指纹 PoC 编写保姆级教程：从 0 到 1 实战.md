@@ -66,7 +66,6 @@ rules:
         - "/"             # 5. 访问根目录
     expression:
       response.body.bcontains(b"<title>Nacos</title>") # 6. 把你找到的特征填在这
-    stop_at_first_match: true # 命中即停止
 ```
 
 ### 第三步：理解关键点
