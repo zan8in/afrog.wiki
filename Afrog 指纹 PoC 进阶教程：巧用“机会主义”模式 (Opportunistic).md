@@ -1,6 +1,4 @@
-# Afrog 指纹 PoC 进阶教程：巧用“机会主义”模式 (Opportunistic)
-
-你好！在掌握了[基础教程](./Fingerprint-PoC-Writing-Guide.md)之后，你已经学会了如何让 Afrog **“不见兔子不撒鹰”**（只对识别出的目标跑脚本）。
+你好！在掌握了[基础教程](https://github.com/zan8in/afrog/wiki/Afrog-指纹-PoC-编写保姆级教程：从-0-到-1-实战)。
 
 但有时候，Afrog 太“老实”也不是好事。今天我们来讲讲进阶玩法：**如何防止因为指纹没识别出来而导致的漏报？**
 
