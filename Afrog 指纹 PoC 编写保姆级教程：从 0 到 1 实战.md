@@ -76,7 +76,7 @@ rules:
    - **必须包含 `nacos`**（产品名）：这是给后面弱口令脚本用的（**这就是 `requires` 门控的关键！**）。
 3. **`expression`**: 
    - `response.body.bcontains(b"...")`: 意思是“响应体里包含...”。
-   - 还可以用 `response.headers.bcontains(b"...")` 查响应头。
+   - 还可以用 `response.raw_header.bcontains(b"...")` 查响应头。
 
 ---
 
@@ -136,3 +136,5 @@ Afrog 会先跑你的指纹 PoC。
 ```
 
 看到绿色的 `[INFO]` 也就是成功啦！
+
+继续阅读：[Afrog 指纹 PoC 进阶教程：巧用“机会主义”模式 (Opportunistic)](https://github.com/zan8in/afrog/wiki/Afrog-指纹-PoC-进阶教程：巧用“机会主义”模式-(Opportunistic))
