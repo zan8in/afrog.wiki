@@ -123,7 +123,7 @@ afrog -t https://example.com --brute-max-requests 2000
 
 ### --fingerprint-filter-mode 是做什么的？什么时候需要用？
 
-用于控制“应用类 PoC（依赖 info.tags 的那些）”在**指纹证据不足**时的跳过策略，核心目标是在“漏扫风险”和“扫描效率”之间做可控取舍。
+用于控制“应用类 PoC（依赖 info.tags 的那些）”在**指纹证据不足**时的跳过策略，核心目标是在“漏报风险”和“扫描效率”之间做可控取舍。
 
 它和 `info.requires/requires-mode` 的关系：
 - `info.requires/requires-mode`：是 **PoC 自己声明** 的“指纹门控”，主要用于高成本 PoC（弱口令/爆破等）。
@@ -144,7 +144,7 @@ afrog -t https://example.com --brute-max-requests 2000
 
 适用场景：
 - 你怀疑指纹阶段会漏（例如：响应不稳定、鉴权导致指纹拿不到、协议/端口多样导致指纹覆盖不足）
-- 你更在意“少漏扫”，可以接受更多请求与更多无效尝试
+- 你更在意“少漏报”，可以接受更多请求与更多无效尝试
 
 #### 用法示例
 
@@ -152,6 +152,6 @@ afrog -t https://example.com --brute-max-requests 2000
 # 默认 strict，不需要显式设置
 afrog -T targets.txt
 
-# 降低“无指纹证据导致应用 PoC 被跳过”的漏扫风险
+# 降低“无指纹证据导致应用 PoC 被跳过”的漏报风险
 afrog -T targets.txt --fingerprint-filter-mode opportunistic
 ```
