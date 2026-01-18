@@ -201,6 +201,106 @@ rules:
     expression: response.status == 200 && response.body.bcontains(b"users")
 ```
 
+### Rules 的“三个小技巧”（小白教程）
+这三个字段都写在某个 `rules.<ruleName>` 里，和 `request`、`expression` 同级，用来控制“什么时候继续跑下一条规则 / 什么时候停下来 / 什么时候先等一等”：
+- `stop_if_match: true`：本条规则一旦匹配成功，立即停止执行后续规则
+- `stop_if_mismatch: true`：本条规则一旦匹配失败，立即停止执行后续规则
+- `before_sleep: 6`：执行本条规则前先 sleep N 秒（单位：秒，整数）
+
+#### 1）stop_if_match：找到就收工（适合探测多个路径/多种特征）
+场景：你要探测多个可能存在的路径，只要任意一个命中就算“确认存在”，那就让命中的那一条直接结束，节省请求。
+
+写法示例（只要命中任意一个路径就结束）：
+```yaml
+id: demo-stop-if-match
+
+info:
+  name: stop_if_match 教程
+  author: your-name
+  severity: info
+
+rules:
+  r0:
+    request:
+      method: GET
+      path: /swagger-ui/index.html
+    expression: response.status == 200 && response.body.bcontains(b"Swagger UI")
+    stop_if_match: true
+
+  r1:
+    request:
+      method: GET
+      path: /swagger/index.html
+    expression: response.status == 200 && response.body.bcontains(b"Swagger UI")
+    stop_if_match: true
+
+expression: r0() || r1()
+```
+
+#### 2）stop_if_mismatch：前置没满足就别浪费（适合多步骤利用链/验证链）
+场景：后面的请求依赖前面的结果，比如：先拿 token → 再带 token 请求敏感接口。前置失败就没必要继续跑。
+
+写法示例（第一步失败就直接停）：
+```yaml
+id: demo-stop-if-mismatch
+
+info:
+  name: stop_if_mismatch 教程
+  author: your-name
+  severity: info
+
+rules:
+  login:
+    request:
+      method: POST
+      path: /api/login
+      headers:
+        Content-Type: application/json
+      body: '{"user":"admin","pass":"admin"}'
+    expression: response.status == 200 && response.body.bcontains(b"token")
+    stop_if_mismatch: true
+    output:
+      token: '"token":"(?P<token>[^"]+)".bsubmatch(response.body)'
+
+  profile:
+    request:
+      method: GET
+      path: /api/profile
+      headers:
+        Authorization: "Bearer {{token['token']}}"
+    expression: response.status == 200 && response.body.bcontains(b"username")
+
+expression: login() && profile()
+```
+
+#### 3）before_sleep：请求前先等等（适合异步生效/限频/写入落盘）
+场景：有些系统“写入/触发”之后不会立刻生效，比如：导出任务、异步生成文件、缓存刷新；或者你想主动放慢节奏避免被限频。
+
+写法示例（每次发请求前都等 6 秒）：
+```yaml
+id: demo-before-sleep
+
+info:
+  name: before_sleep 教程
+  author: your-name
+  severity: info
+
+rules:
+  r0:
+    before_sleep: 6
+    request:
+      method: GET
+      path: /api/slow-endpoint
+    expression: response.status == 200
+
+expression: r0()
+```
+
+#### 一个很实用的“默认行为”
+当你的顶层 `expression` 只有一种连接关系时，Afrog 会自动做“早停”：
+- 如果顶层表达式只有 `||`（例如 `r0() || r1() || r2()`），默认等价于“任意一个匹配就停”（类似 `stop_if_match`）
+- 如果顶层表达式只有 `&&`（例如 `r0() && r1() && r2()`），默认等价于“任意一个不匹配就停”（类似 `stop_if_mismatch`）
+
 ### Expression 表达式
 Afrog 使用 CEL（Common Expression Language）表达式。
 常用对象与函数：
