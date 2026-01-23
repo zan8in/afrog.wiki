@@ -175,7 +175,7 @@ afrog -T targets.txt --fingerprint-filter-mode opportunistic
   - 适合：`contains/icontains/matches/rmatches/submatch` 这类 **文本函数**
   - 特点：会按响应的 `charset` 等信息尝试把 bytes 解码成文本，更适合中文页面与文本提取
 
-一句话：**只要你的目标是“可读文本（尤其中文）”，优先用 response_text。**
+一句话：**默认优先用 `response.body`；只有在你需要“可读文本（尤其中文/非 UTF-8）”或需要使用 `submatch/rmatches/contains` 这类文本函数时，才使用 `response_text`。**
 
 #### 2）bsubmatch / submatch：提取变量用哪个？
 
@@ -234,10 +234,7 @@ expression: response.status == 200 && "目标特征".rmatches(response_text)
 
 一个更简单的选法：
 
-- 只判断“页面里有没有某些固定英文/数字/标签片段”（ASCII 为主）→ 用 `response.body` + `bcontains/ibcontains/bmatches`
-- 要提取/匹配“可读正文”（尤其中文）→ 用 `response_text` + `submatch/rmatches`
-
-总结：**默认优先用 `response.body`**（更快、字节语义更稳定、内容更原始）；只有在你需要“可读文本”（尤其中文/非 UTF-8）或需要用 `submatch/rmatches` 这类文本函数时，才使用 `response_text`。
+**默认优先用 `response.body`**（更快、字节语义更稳定、内容更原始）；只有在你需要“可读文本”（尤其中文/非 UTF-8）或需要用 `submatch/rmatches` 这类文本函数时，才使用 `response_text`。
 
 #### [新增] rmatches：它是什么？和 matches / bmatches 有什么区别？
 

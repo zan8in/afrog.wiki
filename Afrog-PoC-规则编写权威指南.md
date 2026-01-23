@@ -304,8 +304,40 @@ expression: r0()
 ### Expression 表达式
 Afrog 使用 CEL（Common Expression Language）表达式。
 常用对象与函数：
-- `response.status`, `response.body`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`
-- 字符串与字节匹配：`contains`/`icontains`/`matches`/`bmatches`/`bcontains`/`ibcontains` 等
+- `response.status`, `response.body`, `response_text`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`
+- 文本匹配：`contains`/`icontains`/`matches`/`rmatches`/`submatch`
+- 字节匹配：`bcontains`/`ibcontains`/`bmatches`/`bsubmatch` 等
+
+#### response.body vs response_text：怎么选？
+
+- 默认优先用 `response.body`：不做解码、字节语义更稳定，也更快
+- 只有在你需要“可读文本”（尤其中文/非 UTF-8）或你要使用 `submatch/rmatches/contains` 这类文本函数时，才使用 `response_text`
+
+最常见迁移（解决“中文乱码/编码不一致导致提取失败”）：
+
+1）从响应体里做正则提取（提取变量）
+
+旧写法（对 bytes 做正则）：
+```yaml
+"<title>(?P<t>.+)</title>".bsubmatch(response.body)
+```
+
+新写法（对文本做正则）：
+```yaml
+"<title>(?P<t>.+)</title>".submatch(response_text)
+```
+
+2）从响应体里做正则判断（返回 True/False）
+
+旧写法（对 bytes 做正则）：
+```yaml
+"致远.*协同办公".bmatches(response.body)
+```
+
+新写法（对文本做正则）：
+```yaml
+"致远.*协同办公".rmatches(response_text)
+```
 
 简单示例：
 ```yaml
@@ -340,6 +372,24 @@ rules:
     expression: response.status == 200
     output:
       web_title: '"<title>(?P<webtitle>.+)</title>".bsubmatch(response.body)'
+  r1:
+    request:
+      method: GET
+      path: /title={{web_title['webtitle']}}
+    expression: response.status == 200
+expression: r0() && r1()
+```
+
+文本提取写法（中文/非 UTF-8 更稳，提取结果可读）：
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /profile
+    expression: response.status == 200
+    output:
+      web_title: '"<title>(?P<webtitle>.+)</title>".submatch(response_text)'
   r1:
     request:
       method: GET
@@ -461,7 +511,10 @@ rules:
 
 ### 请求与响应变量
 - 请求变量（只读）：`request.url`, `request.url.host`, `request.url.path`, `request.url.query`
-- 响应变量：`response.status`, `response.body`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`, `response.raw`（字节流）
+- 响应变量：
+  - `response.body`：响应体 bytes（适合 `bcontains/bmatches/bsubmatch` 等字节函数）
+  - `response_text`：响应体文本 string（按响应的 `charset` 等信息尝试解码，适合中文与正文文本，推荐用于 `icontains/rmatches/submatch`）
+  - `response.status`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`, `response.raw`（字节流）
 
 ### Brute 字典枚举（规则级）
 `brute` 用于在**单条规则**内对一个或多个变量做枚举，从而自动发起多次请求并复用同一套 `expression` 校验逻辑。典型用途是：
