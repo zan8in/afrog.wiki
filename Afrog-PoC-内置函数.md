@@ -231,6 +231,15 @@ r1: toLower("Admin")
 admin
 ```
 
+### toUtf8
+
+将字符串或字节流转换为 UTF-8 字符串
+
+```
+toUtf8(response.body).icontains("致远")
+toUtf8("中文")
+```
+
 ### md5
 
 md5 加密
@@ -677,6 +686,30 @@ expression: r0() && r1()
 
 返回值：提取匹配的子表达式内容
 
+#### 新手必看：从 response.body 提取文本（尤其是中文）推荐写法
+
+`response.body` 是字节流（bytes），如果响应是 GBK/GB2312 等编码，直接对 `response.body` 做正则提取很容易出现中文乱码/提取失败。
+
+推荐做法是：先用 `response_text`（已自动转成 UTF-8 的字符串），再用 `submatch` 提取。
+
+常见迁移（写新 PoC 也建议用这一套）：
+
+- `"<title>(?P<t>.+)</title>".bsubmatch(response.body)` → `"<title>(?P<t>.+)</title>".submatch(response_text)`
+
+示例（提取网页标题）：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: response.status == 200
+    output:
+      title_m: '"<title>(?P<t>.+)</title>".submatch(response_text)'
+      title: title_m["t"]
+```
+
 bsubmatch 完整示例
 
 r0: 当登录请求成功且响应头包含 Set-Cookie 时，将其提取为变量 cookie。
@@ -765,6 +798,26 @@ Date: Mon, 11 Dec 2023 06:06:42 GMT
 
 返回值：True / False
 
+#### 新手必看：正则匹配 response.body（尤其是中文）推荐写法
+
+`response.body` 是字节流（bytes）。如果你用 `"中文".bmatches(response.body)` 这类写法，遇到非 UTF-8 编码时很容易匹配不到。
+
+推荐写法是用 `response_text`（UTF-8 字符串）配合 `rmatches`：
+
+- `"中文".bmatches(response.body)` → `"中文".rmatches(response_text)`
+
+示例（判断页面是否包含“致远”）：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: response.status == 200 && ".*致远.*".rmatches(response_text)
+expression: r0()
+```
+
 读取文件 /etc/passwd 并验证是否成功读取
 
 ```yaml
@@ -801,6 +854,16 @@ rules:
       path: /rce.php?cmd=id
     expression: response.status == 200 && "((u|g)id|groups)=[0-9]{1,4}\\([a-z0-9]+\\)".bmatches(response.body)
 expression: r0()
+```
+
+### rmatches
+
+用于在字符串上进行正则匹配（返回 True / False）。
+
+它的定位是：当你需要对响应文本做正则判断时，直接使用 `response_text` 配合 `rmatches`。
+
+```text
+"pattern".rmatches(response_text)
 ```
 
 ### oob()

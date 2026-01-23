@@ -123,7 +123,7 @@ afrog -t https://example.com --brute-max-requests 2000
 
 ### --fingerprint-filter-mode 是做什么的？什么时候需要用？
 
-用于控制“应用类 PoC（依赖 info.tags 的那些）”在**指纹证据不足**时的跳过策略，核心目标是在“漏报风险”和“扫描效率”之间做可控取舍。
+用于控制“应用类 PoC（依赖 info.tags 的那些）”在**指纹证据不足**时的跳过策略，核心目标是在“漏扫风险”和“扫描效率”之间做可控取舍。
 
 它和 `info.requires/requires-mode` 的关系：
 - `info.requires/requires-mode`：是 **PoC 自己声明** 的“指纹门控”，主要用于高成本 PoC（弱口令/爆破等）。
@@ -144,7 +144,7 @@ afrog -t https://example.com --brute-max-requests 2000
 
 适用场景：
 - 你怀疑指纹阶段会漏（例如：响应不稳定、鉴权导致指纹拿不到、协议/端口多样导致指纹覆盖不足）
-- 你更在意“少漏报”，可以接受更多请求与更多无效尝试
+- 你更在意“少漏扫”，可以接受更多请求与更多无效尝试
 
 #### 用法示例
 
@@ -152,6 +152,112 @@ afrog -t https://example.com --brute-max-requests 2000
 # 默认 strict，不需要显式设置
 afrog -T targets.txt
 
-# 降低“无指纹证据导致应用 PoC 被跳过”的漏报风险
+# 降低“无指纹证据导致应用 PoC 被跳过”的漏扫风险
 afrog -T targets.txt --fingerprint-filter-mode opportunistic
+```
+
+### PoC 中文乱码 / 正则提取失败？response_text 与 bsubmatch/bmatches/submatch/rmatches（重要）
+
+很多新手写 PoC 时，会遇到下面这种“看起来没问题，但就是匹配不到/提取出来是乱码”的情况：
+
+- 页面标题、提示语是中文（或其它非 ASCII 字符）
+- 目标站点响应体不是 UTF-8（常见：GBK/Big5/Shift-JIS/ISO-8859-1…）
+- 你用 `response.body`（bytes）直接做正则提取/匹配
+
+为了解决“文本编码不一致”的问题，afrog 增加了 `response_text`，并对正则函数做了更明确的“字节 vs 文本”分工。
+
+#### 1）response.body vs response_text：我到底该用哪个？
+
+- `response.body`：响应体 **bytes**（字节数组）
+  - 适合：`bcontains/ibcontains/bmatches/bsubmatch` 这类 **b\*** 字节函数
+  - 特点：不做任何文本解码，速度快、语义稳定，但**不保证中文可读**
+- `response_text`：响应体 **string**（文本）
+  - 适合：`contains/icontains/matches/rmatches/submatch` 这类 **文本函数**
+  - 特点：会按响应的 `charset` 等信息尝试把 bytes 解码成文本，更适合中文页面与文本提取
+
+一句话：**只要你的目标是“可读文本（尤其中文）”，优先用 response_text。**
+
+#### 2）bsubmatch / submatch：提取变量用哪个？
+
+- `bsubmatch(xxx)`：对 **bytes** 做正则提取，常用于响应头、固定英文/数字字段、或你明确要按 bytes 处理的内容
+- `submatch(xxx)`：对 **string** 做正则提取，推荐用于正文文本、标题、提示语、中文等
+
+迁移对照（最常见）：
+
+```yaml
+# 旧写法（容易乱码）：对 response.body（bytes）提取
+title: '"<title>(?P<t>.+)</title>".bsubmatch(response.body)'
+
+# 新写法（推荐）：对 response_text（string）提取
+title: '"<title>(?P<t>.+)</title>".submatch(response_text)'
+```
+
+#### 3）bmatches / rmatches：表达式里判断命中用哪个？
+
+- `bmatches(xxx)`：对 **bytes** 做正则匹配（True/False）
+- `rmatches(xxx)`：对 **string** 做正则匹配（True/False），推荐搭配 `response_text`
+
+迁移对照（最常见）：
+
+```yaml
+# 旧写法：对 response.body（bytes）匹配
+expression: response.status == 200 && "目标特征".bmatches(response.body)
+
+# 新写法（推荐）：对 response_text（string）匹配
+expression: response.status == 200 && "目标特征".rmatches(response_text)
+```
+
+#### [新增] response_text：新增它的用意是什么？它能解决什么问题？
+
+**定义**：`response_text` 就是把 `response.body`（原始 bytes）“尽量转成你能直接读的文本”。
+
+- 如果响应里带了 `charset`（例如 `charset=gbk` / `charset=utf-8`），就按它来解码
+- 解码后的结果是一个普通字符串（你可以把它当成 UTF-8 文本来写 `submatch/rmatches/contains`）
+- 可以粗暴理解为：`response_text ≈ toUtf8(response.body)`
+
+为什么要新增它：
+
+- `response.body` 是 bytes，直接做正则/提取时不会“自动变成人类可读文本”
+- 很多站点的页面编码不是 UTF-8（例如 GBK），直接对 bytes 做正则提取中文时很容易乱码或匹配失败
+- `response_text` 让你在“确实需要可读文本（尤其中文/非 UTF-8）”时，有一个现成的解码结果可用；其余情况下仍建议优先用 `response.body`（更快、字节语义更稳定）
+
+什么时候优先用 `response_text`：
+
+- 你要匹配/提取“人类可读文本”（尤其是中文/非 ASCII 文本），并希望提取结果是正常可读的字符串
+- 你不确定目标响应体是否 UTF-8（例如老系统常见 GBK/Big5），并且你的正则会捕获/比较到这些文本内容
+- 你在做 `submatch/rmatches/contains/icontains` 这类“文本语义”的表达式判断
+
+什么时候不建议用 `response_text`：
+
+- 你要处理/匹配的是二进制内容或“按字节语义”才准确的内容（此时用 `response.body` + b\* 函数）
+- 目标返回的不是可解码文本（这时 `response_text` 可能为空或包含替换字符，属于正常现象）
+
+一个更简单的选法：
+
+- 只判断“页面里有没有某些固定英文/数字/标签片段”（ASCII 为主）→ 用 `response.body` + `bcontains/ibcontains/bmatches`
+- 要提取/匹配“可读正文”（尤其中文）→ 用 `response_text` + `submatch/rmatches`
+
+总结：**默认优先用 `response.body`**（更快、字节语义更稳定、内容更原始）；只有在你需要“可读文本”（尤其中文/非 UTF-8）或需要用 `submatch/rmatches` 这类文本函数时，才使用 `response_text`。
+
+#### [新增] rmatches：它是什么？和 matches / bmatches 有什么区别？
+
+**定义**：`rmatches(text)` 是对 **文本 string** 做正则匹配，返回 True/False，推荐与 `response_text` 搭配使用。
+
+对比关系：
+
+- `bmatches(response.body)`：bytes 正则匹配（不解码，适合按字节判断）
+- `rmatches(response_text)`：text 正则匹配（已解码，适合中文与正文文本）
+- `matches(...)`：CEL 自带的正则匹配（语义不同、实现不同），afrog 新增 `rmatches` 是为了让“regexp2 语义的文本匹配”更直观、也避免和内置 `matches` 概念混用
+
+最常见用法：
+
+```yaml
+# 正文文本匹配（推荐）
+expression: response.status == 200 && "致远.*协同办公".rmatches(response_text)
+
+# 中文标题匹配（推荐）
+expression: response_text.icontains("<title>致远协同办公")
+
+# 如果你明确要按 bytes 匹配（例如只关心 ASCII/固定字节）
+expression: response.status == 200 && "root:.*?:[0-9]*:[0-9]*:".bmatches(response.body)
 ```
