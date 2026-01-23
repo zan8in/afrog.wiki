@@ -516,6 +516,39 @@ rules:
   - `response_text`：响应体文本 string（按响应的 `charset` 等信息尝试解码，适合中文与正文文本，推荐用于 `icontains/rmatches/submatch`）
   - `response.status`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`, `response.raw`（字节流）
 
+#### URL 相关（request.url / response.url）
+
+`request.url` / `response.url` 的类型都是 `UrlType`（一个结构体对象）。常见字段可以直接点出来用：
+
+以 `http://example.com:8080/a?c=d#x=y` 为例：
+
+- `request.url.scheme`：`http`
+- `request.url.domain`：`example.com`
+- `request.url.host`：`example.com:8080`
+- `request.url.port`：`8080`
+- `request.url.path`：`/a`
+- `request.url.query`：`c=d`
+- `request.url.fragment`：`x=y`
+
+最常见的“拼接用法”：
+
+```yaml
+set:
+  baseurl: request.url
+rules:
+  r0:
+    request:
+      method: GET
+      path: /a?c=d
+      headers:
+        Referer: "{{baseurl}}/admin/login.php"
+    expression: |
+      response.status == 200 &&
+      request.url.domain == "example.com"
+    
+```
+
+
 ### Brute 字典枚举（规则级）
 `brute` 用于在**单条规则**内对一个或多个变量做枚举，从而自动发起多次请求并复用同一套 `expression` 校验逻辑。典型用途是：
 - 常见路径探测（phpinfo、备份文件、管理后台等）
