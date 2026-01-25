@@ -8,6 +8,16 @@ Afrog 是一个基于 YAML 的漏洞检测框架，使用 POC（Proof of Concept
 
 ---
 
+## 🔧 Afrog PoC 质量检查清单（建议 6 条，简单但够用）
+
+*   命名一致 ：文件名 = poc\_id.yaml ，且 YAML 里 id 与文件名一致（否则覆盖不稳定）
+*   定位明确 ：description/fofa（或识别点）能说明“适用目标是什么”
+*   误报控制 ：expression 至少 2 个独立条件（例如 status + body 特征 / header 特征）
+*   门控优先 ：高成本 PoC 必须加 requires （strict），并提供对应指纹 PoC 或复用已有指纹
+*   请求克制 ：默认不要高频、多路径爆破；必要时写成最小验证链路
+*   回归可跑 ：能在你的最小回归集里验证（哪怕是“不会误报”的验证）
+
+
 ## 🔧 基础语法
 
 ### POC 基础结构
