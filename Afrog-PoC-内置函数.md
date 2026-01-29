@@ -203,6 +203,33 @@ this is a Test
 length(response.body) >= 1165
 ```
 
+### trim
+
+去除字符串首尾空白字符（等价于 Go 的 `strings.TrimSpace`）。
+
+- 仅去除两端：空格、制表符、回车换行等空白符
+- 不会删除字符串中间的空白
+
+基本用法：
+
+```text
+trim("  admin  ") == "admin"
+trim("   致远 OA ") == "致远 OA"
+```
+
+PoC 中常见用法（清理提取结果/头字段的前后空白）：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: |
+      trim(response.headers["content-type"]).icontains("text/html")
+expression: r0()
+```
+
 ### toUpper
 
 字符串转为大写
@@ -856,6 +883,32 @@ rules:
 expression: r0()
 ```
 
+### bcount
+
+用于统计：某个正则在 `bytes`（例如 `response.body`）里命中了多少次。
+
+返回值：int
+
+基本用法：
+
+```text
+"pattern".bcount(response.body)
+```
+
+示例（统计 response.body 里出现多少个 `<title>...</title>`）：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: |
+      response.status == 200 &&
+      "(?is)<title[^>]*>.*?</title>".bcount(response.body) > 1
+expression: r0()
+```
+
 ### rmatches
 
 用于在字符串上进行正则匹配（返回 True / False）。
@@ -864,6 +917,32 @@ expression: r0()
 
 ```text
 "pattern".rmatches(response_text)
+```
+
+### rcount
+
+用于统计：某个正则在 `string`（例如 `response_text`）里命中了多少次。
+
+返回值：int
+
+基本用法：
+
+```text
+"pattern".rcount(response_text)
+```
+
+示例（先用 `response_text` 适配非 UTF-8 页面，再统计标题出现次数）：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: |
+      response.status == 200 &&
+      "(?is)<title[^>]*>.*?</title>".rcount(response_text) >= 1
+expression: r0()
 ```
 
 ### oob()

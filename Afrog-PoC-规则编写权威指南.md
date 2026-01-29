@@ -316,7 +316,8 @@ Afrog 使用 CEL（Common Expression Language）表达式。
 常用对象与函数：
 - `response.status`, `response.body`, `response_text`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`
 - 文本匹配：`contains`/`icontains`/`matches`/`rmatches`/`submatch`
-- 字节匹配：`bcontains`/`ibcontains`/`bmatches`/`bsubmatch` 等
+- 字节匹配：`bcontains`/`ibcontains`/`bmatches`/`bsubmatch`/`bcount` 等
+- 计数匹配：`bcount`（bytes）/ `rcount`（string）
 
 #### response.body vs response_text：怎么选？
 
@@ -347,6 +348,57 @@ Afrog 使用 CEL（Common Expression Language）表达式。
 新写法（对文本做正则）：
 ```yaml
 "致远.*协同办公".rmatches(response_text)
+```
+
+#### 计数匹配：bcount / rcount
+
+当你需要“某个特征出现了几次”（例如：重复的 `<title>`、多段脚本、多个错误堆栈片段），用 `bcount/rcount` 直接统计命中次数，比 `matches/bmatches` 更直观。
+
+- `bcount`：在 bytes 上计数（常用于 `response.body` / `response.raw_header`）
+- `rcount`：在 string 上计数（常用于 `response_text` 或你自己拼出来的字符串）
+
+示例 1：统计 `response.body` 里有多少个 `<title>...</title>`：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: |
+      response.status == 200 &&
+      "(?is)<title[^>]*>.*?</title>".bcount(response.body) >= 1
+expression: r0()
+```
+
+示例 2：遇到中文/非 UTF-8 页面，优先用 `response_text` 再统计：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: |
+      response.status == 200 &&
+      "(?is)<title[^>]*>.*?</title>".rcount(response_text) >= 1
+expression: r0()
+```
+
+#### trim：清理首尾空白
+
+`trim(s)` 用于去除字符串首尾空白（空格/换行/制表符等），常见场景是：对 `headers` 字段、`submatch` 提取结果做一次清洗，避免因为前后空白导致误判或拼接错误。
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /
+    expression: |
+      response.status == 200 &&
+      trim(response.headers["content-type"]).icontains("text/html")
+expression: r0()
 ```
 
 简单示例：
@@ -503,7 +555,7 @@ expression: (response.status == 200 && response.body.bcontains(b"SUCCESS")) || (
 
 ### 内置函数与使用限制
 依据源码与官方约定：
-- 常用函数：`randomLowercase`, `randomInt`, `base64`, `base64Decode`, `urlencode`, `urldecode`, `md5`, `hexdecode`, `toUpper`, `toLower`, `substr`, `replaceAll`, `printable`, `faviconHash`, `versionCompare`, `ysoserial`, `aesCBC`, `repeat`, `decimal`, `length`, `timestamp_second`, `year`, `shortyear`, `month`, `day`, `oobCheck`, `wait`, `jndi`, `sleep`
+- 常用函数：`randomLowercase`, `randomInt`, `base64`, `base64Decode`, `urlencode`, `urldecode`, `md5`, `hexdecode`, `toUpper`, `toLower`, `substr`, `replaceAll`, `printable`, `faviconHash`, `versionCompare`, `ysoserial`, `aesCBC`, `repeat`, `decimal`, `length`, `trim`, `bcount`, `rcount`, `timestamp_second`, `year`, `shortyear`, `month`, `day`, `oobCheck`, `wait`, `jndi`, `sleep`
 
 示例：
 ```yaml
