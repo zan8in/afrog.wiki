@@ -1,5 +1,49 @@
 内置函数源码位置：`v2\pkg\runner\celcompile.go`
 
+## 目录
+
+| 名称 | 用法（示例） |
+| --- | --- |
+| [brute](#brute) | rules.<name>.brute |
+| [randomInt](#randomint) | randomInt(min, max) |
+| [randomLowercase](#randomlowercase) | randomLowercase(length) |
+| [bcontains](#bcontains) | response.body.bcontains(b'...') |
+| [ibcontains](#ibcontains) | response.body.ibcontains(b'...') |
+| [contains](#contains) | response.headers["k"].contains("...") |
+| [icontains](#icontains) | response.headers["k"].icontains("...") |
+| [replaceAll](#replaceall) | replaceAll(text, old, new) |
+| [length](#length) | length(value) |
+| [trim](#trim) | trim(text) |
+| [toUpper](#toupper) | toUpper(text) |
+| [toLower](#tolower) | toLower(text) |
+| [toUtf8](#toutf8) | toUtf8(text) |
+| [toBytes](#tobytes) | toBytes(text) |
+| [md5](#md5) | md5(text) |
+| [base64](#base64) | base64(text) |
+| [base64Decode](#base64decode) | base64Decode(text) |
+| [urlencode](#urlencode) | urlencode(text) |
+| [urldecode](#urldecode) | urldecode(text) |
+| [hex](#hex) | hex(text/bytes) |
+| [hexdecode](#hexdecode) | hexdecode(hexString) |
+| [pkcs7Pad](#pkcs7pad) | pkcs7Pad(text/bytes, 16) |
+| [zeroPad](#zeropad) | zeroPad(text/bytes, 16) |
+| [日期](#date) | year()/shortyear()/month()/day()/timestamp_second()/timestamp_milli() |
+| [versionCompare](#versioncompare) | versionCompare(v1, op, v2) |
+| [bsubmatch](#bsubmatch) | "re".bsubmatch(response.body) |
+| [bmatches](#bmatches) | "re".bmatches(response.body) |
+| [bcount](#bcount) | "re".bcount(response.body) |
+| [rmatches](#rmatches) | "re".rmatches(response_text) |
+| [rcount](#rcount) | "re".rcount(response_text) |
+| [oob()](#oob) | oob() |
+| [Ysoserial](#ysoserial) | ysoserial(payload, command, encode) |
+| [AesCBC](#aescbc) | aesCBC(text, key, iv) |
+| [AesECB](#aesecb) | aesECB(text, key) / aesECBNoPad(text, key) |
+| [需要人工验证](#manual-verification) | extractors.tips |
+| [SQL 盲注](#sql-blind) | response.latency |
+| [-validate 参数](#validate-arg) | afrog -validate /path/to/poc.yaml |
+
+<a id="brute"></a>
+
 ### brute（规则级枚举）
 
 `brute` 不是 CEL 内置函数，而是 `rules.<name>.brute` 的规则能力：用于枚举一个或多个变量（payload），在同一条规则内自动发起多次请求并复用同一个 `expression`。
@@ -621,6 +665,8 @@ pkcs7Pad("abc", 16)
 zeroPad("abc", 16)
 ```
 
+<a id="date"></a>
+
 ### 日期
 
 各种日期格式拼接
@@ -1004,6 +1050,8 @@ rules:
 expression: r0()
 ```
 
+<a id="oob"></a>
+
 ### oob()
 
 `oob()` 用于执行无回显的命令的 POC，通过调用外部链接平台，在等待几秒钟后请求该外部链接平台，以验证是否成功接收到命令执行的信号。
@@ -1208,6 +1256,8 @@ toUpper(hex(aesECB("hello", "0123456789abcdef")))
 toUpper(hex(aesECBNoPad(pkcs7Pad("hello", 16), "0123456789abcdef")))
 ```
 
+<a id="manual-verification"></a>
+
 ### 需要人工验证
 
 虽然不完全确定是漏洞，但仍希望编写针对该潜在漏洞的 POC，并在 POC 中加入提示（tips）注释以便理解。
@@ -1221,6 +1271,8 @@ extractors:
 ```
 
 <img src="https://github.com/zan8in/afrog/blob/main/images/verification-is-needed.png" >
+
+<a id="sql-blind"></a>
 
 ### SQL 盲注
 
@@ -1299,6 +1351,8 @@ extractors:
       latency2: "10s"
 expression: r0() && r1() && r2() && r3()
 ```
+
+<a id="validate-arg"></a>
 
 ### -validate 参数
 验证 PoC 文件的有效性和语法正确性

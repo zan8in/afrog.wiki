@@ -557,6 +557,21 @@ expression: (response.status == 200 && response.body.bcontains(b"SUCCESS")) || (
 依据源码与官方约定：
 - 常用函数：`randomLowercase`, `randomInt`, `base64`, `base64Decode`, `urlencode`, `urldecode`, `md5`, `hexdecode`, `toUpper`, `toLower`, `substr`, `replaceAll`, `printable`, `faviconHash`, `versionCompare`, `ysoserial`, `aesCBC`, `repeat`, `decimal`, `length`, `trim`, `bcount`, `rcount`, `timestamp_second`, `year`, `shortyear`, `month`, `day`, `oobCheck`, `wait`, `jndi`, `sleep`
 
+#### 日期与时间（无参调用）
+- `year()`：返回 4 位年份（例如 `2026`）
+- `shortyear()`：返回 2 位年份（例如 `26`）
+- `month()`：返回 2 位月份（`01`-`12`）
+- `day()`：返回 2 位日期（`01`-`31`）
+- `timestamp_second()`：返回 Unix 秒级时间戳（string）
+
+示例（常用拼接）：
+```yaml
+set:
+  today: shortyear() + "-" + month() + "-" + day()
+  logfile: shortyear() + "_" + month() + "_" + day() + ".log"
+  now_s: timestamp_second()
+```
+
 示例：
 ```yaml
 set:
@@ -1061,6 +1076,8 @@ expression: r0()
 - 编码与转换：`base64`, `base64Decode`, `urlencode`, `urldecode`, `md5`, `hexdecode`, `toUpper`, `toLower`, `substr`, `replaceAll`, `printable`, `faviconHash`, `decimal`, `length`
 - 随机与时间：`randomLowercase`, `randomInt`, `timestamp_second`, `year`, `shortyear`, `month`, `day`, `sleep`, `wait`, `repeat`
 - 安全与协议：`versionCompare`, `ysoserial`, `aesCBC`, `jndi`, `oobCheck`
+
+日期/时间函数当前均为无参调用：`year()`, `shortyear()`, `month()`, `day()`, `timestamp_second()`。
 
 
 ### 常见问题与最佳实践
