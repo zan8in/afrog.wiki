@@ -267,6 +267,22 @@ toUtf8(response.body).icontains("致远")
 toUtf8("中文")
 ```
 
+### toBytes
+
+将字符串转换为字节数组（bytes）。
+
+基本用法
+
+```
+toBytes("abc")
+```
+
+常见用法（按字节截取）
+
+```
+substr(toBytes("0123456789abcdefXYZ"), 0, 16)
+```
+
 ### md5
 
 md5 加密
@@ -535,6 +551,17 @@ Host: 192.168.66.166
 Referer: https://example.com
 ```
 
+### hex
+
+将字节数组（bytes）或字符串编码为 hex 字符串（小写）。
+
+基本用法
+
+```
+hex(b"ABC")
+hex("ABC")
+```
+
 ### hexdecode
 
 对字符串进行 hex 解码
@@ -574,6 +601,26 @@ x�
 ?�!H��MJBC8����c�K-��f`d�����2�:>�58�+���I���`q�&�-�Pm��B,A� ���
 ```
 
+### pkcs7Pad
+
+对字符串或字节数组进行 PKCS7 padding，返回 bytes（常用于 AES 这类 16 字节分组算法）。
+
+基本用法（补齐到 16 的倍数）
+
+```
+pkcs7Pad("abc", 16)
+```
+
+### zeroPad
+
+对字符串或字节数组进行 Zero padding（补 0x00），返回 bytes。
+
+基本用法（补齐到 16 的倍数）
+
+```
+zeroPad("abc", 16)
+```
+
 ### 日期
 
 各种日期格式拼接
@@ -610,6 +657,18 @@ day = day(0)
 
 ```
 tsecond = timestamp_second(0)
+```
+
+当前时间戳（毫秒）
+
+```
+tmilli = timestamp_milli()
+```
+
+拼接示例
+
+```
+data = "1;1;" + timestamp_milli()
 ```
 
 完整示例
@@ -1123,6 +1182,31 @@ iv: 加密 iv
 参考示例
 
 [CVE-2023-20888](https://github.com/zan8in/afrog/blob/46404e7527ca8d5752a9679ce13c83f7fd7b9e5b/pocs/afrog-pocs/CVE/2023/CVE-2023-20888.yaml)
+
+### AesECB
+
+用于 AES ECB 加密。`aesECB` 会自动进行 PKCS padding，返回 bytes（密文字节）；如果需要自定义 padding 或不 padding，可以用 `aesECBNoPad`。
+
+基本用法
+
+```
+aesECB(text, key)
+aesECBNoPad(text, key)
+```
+
+说明：`aesECBNoPad` 要求 `text` 长度是 16 的倍数，通常配合 `pkcs7Pad(..., 16)` 或 `zeroPad(..., 16)` 使用。
+
+常见用法（输出 hex 大写）
+
+```
+toUpper(hex(aesECB("hello", "0123456789abcdef")))
+```
+
+常见用法（自定义 padding：先 pad，再 no-pad 加密）
+
+```
+toUpper(hex(aesECBNoPad(pkcs7Pad("hello", 16), "0123456789abcdef")))
+```
 
 ### 需要人工验证
 
