@@ -193,6 +193,57 @@ Optional command: `-o`, writes the vulnerability scan results to the specified H
 afrog -t https://example.com -o result.html
 ```
 
+# Webhook Notifications
+
+Afrog can push vulnerability results to chat apps via webhook:
+- Dingtalk custom bot
+- WeCom (WeChat Work) group bot webhook
+
+You need both:
+- Configure webhook tokens in `$HOME/.config/afrog/afrog-config.yaml` (or pass `-config`)
+- Enable sending via CLI flags during scan (`-dingtalk` / `-wecom`)
+
+## WeCom (WeChat Work)
+
+Config example:
+
+```yaml
+webhook:
+  wecom:
+    tokens:
+      - "xxxxxx" # the key from: .../webhook/send?key=xxxxxx
+    at_mobiles: []
+    at_all: false
+    range: high,critical
+    markdown: true
+```
+
+Run:
+
+```sh
+afrog -T targets.txt -wecom
+```
+
+## Dingtalk
+
+Config example:
+
+```yaml
+webhook:
+  dingtalk:
+    tokens:
+      - "xxxxxx" # the access_token from: ...robot/send?access_token=xxxxxx
+    at_mobiles: []
+    at_all: false
+    range: high,critical
+```
+
+Run:
+
+```sh
+afrog -T targets.txt -dingtalk
+```
+
 ## Json Output
 
 Optional command: `-json` `-j`, Save the scan results to a JSON file. The JSON file includes the following contents by default: `target`, `fulltarget`, `id`, and `info`. The info field includes the following sub-fields: `name`, `author`, `severity`, `description`, and `reference`. If you want to save both `request` and `response` contents, please use the [-json-all](#jsonall) command parameter.

@@ -32,6 +32,71 @@ reverse:
 
 `reverse` is a reverse connection platform used to verify command execution vulnerabilities that cannot be echoed back. Currently, only ceye can be used for verification. 
 
+## Webhook Notifications
+
+Afrog supports webhook notifications for:
+- Dingtalk custom bot
+- WeCom (WeChat Work) group bot webhook
+
+Notes:
+- The config file is loaded from `$HOME/.config/afrog/afrog-config.yaml` by default (or via `-config`).
+- Webhook config alone does not send anything. You must enable it with CLI flags (`-dingtalk` / `-wecom`) during scanning.
+
+### Dingtalk
+
+For Dingtalk webhook URL like:
+`https://oapi.dingtalk.com/robot/send?access_token=xxxxxx`
+set `tokens` to the `access_token` part (`xxxxxx`).
+
+```yaml
+webhook:
+  dingtalk:
+    tokens:
+      - "xxxxxx"
+    at_mobiles: []
+    at_all: false
+    range: high,critical
+```
+
+Enable it:
+
+```sh
+afrog -t https://example.com -dingtalk
+```
+
+### WeCom (WeChat Work)
+
+For WeCom group bot webhook URL like:
+`https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxx`
+set `tokens` to the `key` part (`xxxxxx`).
+
+```yaml
+webhook:
+  wecom:
+    tokens:
+      - "xxxxxx"
+    at_mobiles: [] # takes effect only when markdown=false
+    at_all: false
+    range: high,critical
+    markdown: true
+```
+
+Enable it:
+
+```sh
+afrog -t https://example.com -wecom
+```
+
+WeCom fields:
+
+| Field | Meaning | Default |
+| --- | --- | --- |
+| tokens | WeCom group bot webhook keys (multiple supported) | empty |
+| at_mobiles | mobile numbers to mention (only when markdown=false) | empty |
+| at_all | mention all members | false |
+| range | severity filter, e.g. `high,critical` | `high,critical` |
+| markdown | send markdown message | true |
+
 ### Ceye Configuration
 To obtain ceye, follow these steps:
 
@@ -64,4 +129,3 @@ java -jar ./JNDIMonitor-2.0.1-SNAPSHOT.jar -i 0.0.0.0 -l 1389 -p 3456
 ```
 
 Below are example methods for writing POCs. [Please click to view](https://github.com/zan8in/afrog/wiki/Examples#solr-log4j-rce).
-
