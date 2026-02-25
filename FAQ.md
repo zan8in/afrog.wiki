@@ -91,6 +91,16 @@ To add afrog to the environment variable in **Linux/macOS**, you can follow thes
 - **扫少量目标/单点压力大/影响上网**：优先用 `--req-limit-per-target` 或 `--balanced/--polite`（更对症）
 - **不想调参**：用 `--auto-req-limit`（自动兜底）
 
+### OOB PoC：oobWait 超时怎么选？
+- **HTTP OOB**：通常用 `3` 秒（覆盖大多数回连链路，整体更快）
+- **DNS OOB**：通常用 `5` 秒（DNS 解析/缓存/链路抖动更常见）
+- **异步回连**：如果回连可能由队列/定时任务触发，或目标出网慢，可逐步加到 `8~15` 秒
+
+推荐写法（把触发条件与等待命中组合）：
+```yaml
+expression: response.status == 200 && oobWait(oob, oob.ProtocolHTTP, 3)
+```
+
 ### brute 会发多少请求？如何避免组合爆炸？
 
 `brute` 是规则级枚举能力，支持对一个或多个变量做枚举：
