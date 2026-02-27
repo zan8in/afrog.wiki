@@ -92,6 +92,7 @@ To add afrog to the environment variable in **Linux/macOS**, you can follow thes
 - **不想调参**：用 `--auto-req-limit`（自动兜底）
 
 ### OOB PoC：oobCheck 超时怎么选？
+- 更完整的新手教程（v3.3.9+）：[OOB 体系大升级：新版写法与证据教程（v3.3.9）](OOB-体系大升级：新版写法与证据教程（v3.3.9）)
 - **HTTP OOB**：通常用 `3` 秒（覆盖大多数回连链路，整体更快）
 - **DNS OOB**：通常用 `5` 秒（DNS 解析/缓存/链路抖动更常见）
 - **异步回连**：如果回连可能由队列/定时任务触发，或目标出网慢，可逐步加到 `8~15` 秒

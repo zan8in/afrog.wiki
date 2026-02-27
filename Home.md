@@ -4,3 +4,11 @@ afrog is a high-performance vulnerability scanner that is fast and stable. It su
 
 ## Screenshot
 ![images](https://github.com/zan8in/afrog/raw/main/images/1.png)
+
+## Guides
+- [Getting Started](Getting-Started)
+- [Configuration](Configuration)
+- [Usage](Usage)
+- [Examples](Examples)
+- [FAQ](FAQ)
+- [OOB 体系大升级：新版写法与证据教程（v3.3.9）](OOB-体系大升级：新版写法与证据教程（v3.3.9）)
