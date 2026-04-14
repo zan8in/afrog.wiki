@@ -342,12 +342,12 @@ Afrog 使用 CEL（Common Expression Language）表达式。
 
 旧写法（对 bytes 做正则）：
 ```yaml
-"致远.*协同办公".bmatches(response.body)
+response.body.bcontains(b'协同办公')
 ```
 
 新写法（对文本做正则）：
 ```yaml
-"致远.*协同办公".rmatches(response_text)
+response_text.contains("协同办公")
 ```
 
 #### 计数匹配：bcount / rcount
