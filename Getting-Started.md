@@ -51,10 +51,4 @@ You can scan multiple URLs at the same time as well.
 afrog -T urls.txt
 ```
 
-If scan progress appears stuck for a long time and you want to know which PoC is slow, enable PEDM:
-
-```sh
-afrog -T urls.txt --pedm --pedm-slow-sec 8 --pedm-summary-top 20
-```
-
 For more information on how to use the tool, please refer to the usage documentation ([Usage](https://github.com/zan8in/afrog/wiki/Usage#filters)).

@@ -85,59 +85,6 @@ This does not affect `info.requires/requires-mode` gating.
 afrog -T targets.txt --fingerprint-filter-mode opportunistic
 ```
 
-## PoC Duration Monitor (PEDM)
-
-`--pedm` enables PoC execution duration monitoring, which helps identify slow fingerprint PoCs and vulnerability PoCs during a scan.
-
-Typical uses:
-- Real-time slow PoC logs during scanning
-- End-of-scan summary showing the slowest PoCs
-- Fast troubleshooting when progress appears stuck on a small number of tasks
-
-### Quick Start
-
-```sh
-afrog -T targets.txt --pedm
-```
-
-Example output:
-
-```text
-[INF] POC-DURATION | FINGER | dahua-dss-detect | https://example.com/api | 50.44s
-[INF] POC-DURATION | VULN | yonyou-u8-cloud-registerservlet-sqli | https://example.com/api/v1/ | 52.72s
-[INF] PEDM-SUMMARY | by=max top=10
-[INF] PEDM #1 | yonyou-nc-grouptemplet-fileupload | count=3 avg=55.80s max=1m0.18s
-```
-
-### Recommended Commands
-
-Show slow PoCs in real time and print the top 20 slowest PoCs at the end:
-
-```sh
-afrog -T targets.txt --pedm --pedm-slow-sec 8 --pedm-summary-top 20
-```
-
-Sort the final summary by average execution time:
-
-```sh
-afrog -T targets.txt --pedm --pedm-summary-by avg
-```
-
-### PEDM Flags
-
-- `--pedm`: enable PoC execution duration monitoring
-- `--pedm-log-limit`: print the first N task duration logs for quick observation
-- `--pedm-slow-sec`: print a slow-task log when a single PoC task exceeds this threshold in seconds
-- `--pedm-slow-log-limit`: maximum number of slow-task logs to print
-- `--pedm-summary-top`: number of slow PoCs shown in the final summary
-- `--pedm-summary-by`: summary sort mode, supported values are `max` and `avg`
-
-### When to Use PEDM
-
-- When scan progress stays unchanged for a long time
-- When you want to know whether the bottleneck is in fingerprint PoCs or vulnerability PoCs
-- When tuning timeout, retries, heavy PoC isolation, or per-target rate limiting
-
 
 ## PoC File
 

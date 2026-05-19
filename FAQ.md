@@ -126,27 +126,6 @@ afrog -t https://example.com --brute-max-requests 2000
 - `last`：保留最后一次命中（常与 `continue: true` 配合）
 - `none`：不保留 brute payload 变量，但保留命中的 request/response（减少对后续规则的变量污染）
 
-### 怎么看是哪个 PoC 扫得慢？
-
-使用 PEDM（PoC Execution Duration Monitor）即可直接观察慢 PoC：
-
-```sh
-afrog -T targets.txt --pedm --pedm-slow-sec 8 --pedm-summary-top 20
-```
-
-你会看到两类信息：
-- `POC-DURATION`：实时输出单个慢任务，区分 `FINGER` 和 `VULN`
-- `PEDM-SUMMARY`：扫描结束后汇总最慢的 PoC，可按 `max` 或 `avg` 排序
-
-常用参数：
-- `--pedm`
-- `--pedm-slow-sec`
-- `--pedm-slow-log-limit`
-- `--pedm-summary-top`
-- `--pedm-summary-by`
-
-如果进度条长时间不动，先开 `--pedm`，通常就能快速定位是慢指纹 PoC、慢漏洞 PoC，还是少数高耗时目标拖住了整体扫描。
-
 ### PoC 的 info.requires / requires-mode 是做什么的？
 
 用于“指纹门控”：让高成本 PoC（弱口令/爆破/默认口令等）仅在目标命中指定指纹后执行。完整用法、strict/opportunistic 区别、以及“为什么没跑”的排障请参考：

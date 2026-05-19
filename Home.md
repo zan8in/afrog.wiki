@@ -9,7 +9,6 @@ afrog is a high-performance vulnerability scanner that is fast and stable. It su
 - [Getting Started](Getting-Started)
 - [Configuration](Configuration)
 - [Usage](Usage)
-- [Usage: PoC Duration Monitor (PEDM)](Usage#poc-duration-monitor-pedm)
 - [Examples](Examples)
 - [FAQ](FAQ)
 - [OOB 体系大升级：新版写法与证据教程（v3.3.9）](OOB-体系大升级：新版写法与证据教程（v3.3.9）)
