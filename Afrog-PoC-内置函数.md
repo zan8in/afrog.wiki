@@ -7,6 +7,8 @@
 | [brute](#brute) | rules.<name>.brute |
 | [randomInt](#randomint) | randomInt(min, max) |
 | [randomLowercase](#randomlowercase) | randomLowercase(length) |
+| [上传默认变量](#upload-default-vars) | `{{rboundary}}` / `{{rfilename}}` / `{{rbody}}` |
+| [Delete Helper](#delete-helper) | `jspDelete(rbody)` / `phpDelete(rbody)` |
 | [bcontains](#bcontains) | response.body.bcontains(b'...') |
 | [ibcontains](#ibcontains) | response.body.ibcontains(b'...') |
 | [contains](#contains) | response.headers["k"].contains("...") |
@@ -160,6 +162,100 @@ Content-Type: application/x-www-form-urlencoded
 
 uxqbyjmetnfxsvxdqeirapxmrzwolksf
 ```
+
+<a id="upload-default-vars"></a>
+
+### 上传默认变量
+
+这一组不是 CEL 函数，而是 Afrog 为文件上传 PoC 提供的内置默认变量。  
+它们可以直接在 `rules.request.path`、`headers`、`body`、`raw` 的 `{{...}}` 模板中使用，无需先在 `set` 中声明。
+
+目前支持：
+- `{{rboundary}}`：默认 8 位随机小写字母，适合 multipart `boundary`
+- `{{rfilename}}`：默认 6 位随机小写字母，适合作为上传文件名基础部分
+- `{{rbody}}`：默认 10 位随机小写字母，适合作为验证标记串
+
+最常见的使用场景是文件上传 PoC：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: POST
+      path: /upload
+      headers:
+        Content-Type: multipart/form-data; boundary=----{{rboundary}}
+      body: |
+        ------{{rboundary}}
+        Content-Disposition: form-data; name="file"; filename="{{rfilename}}.jsp"
+        Content-Type: image/jpeg
+
+        hello-{{rbody}}
+        ------{{rboundary}}--
+    expression: response.status == 200
+```
+
+兼容规则：
+- 如果你自己在 `set` 中显式声明了同名变量，仍然以 `set` 为准
+- 如果你没有声明，引擎会自动注入默认值
+- 同一个 `target × poc` 执行周期内，这些值保持一致，方便上传和验证两步共用
+
+如果你只想快速查这类能力，也可以看：[内置便捷变量与 Helper 速查](内置便捷变量与 Helper 速查)
+
+<a id="delete-helper"></a>
+
+### Delete Helper
+
+这一组是内置 Helper 函数，用来快速生成“输出标记并自删除”的验证文件内容。  
+最适合文件上传漏洞验证场景。
+
+目前支持：
+- `jspDelete(rbody)`：输出 `rbody`，然后删除当前 JSP 文件
+- `phpDelete(rbody)`：输出 `rbody`，然后删除当前 PHP 文件
+- `aspxDelete(rbody)`：输出 `rbody`，然后删除当前 ASPX 文件
+- `aspDelete(rbody)`：输出 `rbody`，然后删除当前 ASP 文件
+
+JSP 示例：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: POST
+      path: /upload
+      headers:
+        Content-Type: multipart/form-data; boundary=----{{rboundary}}
+      body: |
+        ------{{rboundary}}
+        Content-Disposition: form-data; name="file"; filename="{{rfilename}}.jsp"
+        Content-Type: image/jpeg
+
+        {{jspDelete(rbody)}}
+        ------{{rboundary}}--
+    expression: response.status == 200
+```
+
+PHP 示例：
+
+```yaml
+set:
+  marker: randomLowercase(10)
+rules:
+  r0:
+    request:
+      method: POST
+      path: /upload.php
+      body: "{{phpDelete(marker)}}"
+    expression: response.status == 200
+```
+
+设计原则：
+- `rbody` 或 `marker` 只负责“随机标记”
+- `xxxDelete(...)` 只负责“生成对应语言的自删除验证文件内容”
+- 仍然保留完全原生的 `body` 写法，不强制你使用这些 Helper
+
+相关速查页：
+- [内置便捷变量与 Helper 速查](内置便捷变量与 Helper 速查)
 
 ### bcontains
 

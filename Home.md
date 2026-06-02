@@ -11,4 +11,5 @@ afrog is a high-performance vulnerability scanner that is fast and stable. It su
 - [Usage](Usage)
 - [Examples](Examples)
 - [FAQ](FAQ)
+- [内置便捷变量与 Helper 速查](内置便捷变量与 Helper 速查)
 - [OOB 体系大升级：新版写法与证据教程（v3.3.9）](OOB-体系大升级：新版写法与证据教程（v3.3.9）)
