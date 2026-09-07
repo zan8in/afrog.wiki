@@ -475,8 +475,8 @@ expression: r0()
 Afrog 使用 CEL（Common Expression Language）表达式。
 常用对象与函数：
 - `response.status`, `response.body`, `response_text`, `response.headers`, `response.content_type`, `response.raw_header`, `response.latency`
-- 文本匹配：`contains`/`icontains`/`matches`/`rmatches`/`submatch`
-- 字节匹配：`bcontains`/`ibcontains`/`bmatches`/`bsubmatch`/`bcount` 等
+- 文本匹配：`contains`/`icontains`/`matches`/`rmatches`/`submatch`/`submatchall`
+- 字节匹配：`bcontains`/`ibcontains`/`bmatches`/`bsubmatch`/`bsubmatchall`/`bcount` 等
 - 计数匹配：`bcount`（bytes）/ `rcount`（string）
 
 #### response.body vs response_text：怎么选？
@@ -575,8 +575,8 @@ expression: response.status == 200 && response.body.ibcontains(b"success") && re
 ```yaml
 expression: |
   response.status == 200 &&
-  "((u|g)id|groups)=[0-9]{1,4}\\([a-z0-9]+\\)".bmatches(response.body) &&
-  !response.body.ibcontains(b"error")
+  "((u|g)id|groups)=[0-9]{1,4}\\([a-z0-9]+\\)".rmatches(response_text) &&
+  !response_text.icontains("error")
 ```
 
 ### Extractors 数据提取器
@@ -593,7 +593,7 @@ rules:
       path: /profile
     expression: response.status == 200
     output:
-      web_title: '"<title>(?P<webtitle>.+)</title>".bsubmatch(response.body)'
+      web_title: '"<title>(?P<webtitle>.+)</title>".submatch(response_text)'
   r1:
     request:
       method: GET
@@ -629,7 +629,7 @@ rules:
       path: /api/config
     expression: response.status == 200
     output:
-      web_title: '"<title>(?P<webtitle>.+)</title>".bsubmatch(response.body)'
+      web_title: '"<title>(?P<webtitle>.+)</title>".submatch(response_text)'
       web_cookie: '"Set-Cookie: (?P<webcookie>.+)".bsubmatch(response.raw_header)'
 
   use_key:
@@ -638,8 +638,38 @@ rules:
       path: /api/admin?title={{web_title['webtitle']}}
       headers:
         Cookie: "{{web_cookie['webcookie']}}"
-    expression: response.status == 200 && response.body.icontains("admin")
+    expression: response.status == 200 && response_text.icontains("admin")
 ```
+
+动态多值提取并遍历验证（推荐搭配 `brute`）：
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /api/templates
+    expression: response.status == 200
+    output:
+      id_matches: '"\"id\":\"(?P<tid>[0-9]+)\"".bsubmatchall(response.body)'
+
+  r1:
+    brute:
+      mode: clusterbomb
+      commit: winner
+      continue: false
+      template_id: id_matches["tid"]
+    request:
+      method: GET
+      path: /api/check?id={{template_id}}
+    expression: response.status == 200 && response_text.icontains("success")
+expression: r0() && r1()
+```
+
+说明：
+- `bsubmatchall/submatchall` 会返回 `map[string][]string`
+- `id_matches["tid"]` 的结果是一个字符串列表
+- `brute` 现在既支持 YAML 里直接写死的列表，也支持引用上一步动态提取出来的列表
+- 如果只想拿第一个值，用 `submatch/bsubmatch`；如果要遍历全部值，用 `submatchall/bsubmatchall + brute`
 
 Extractors 方式：
 
@@ -791,6 +821,7 @@ rules:
 - 常见路径探测（phpinfo、备份文件、管理后台等）
 - 简单口令尝试（弱口令 / 默认口令）
 - 参数枚举（id、page、action 等）
+- 从上一步响应里提取多个候选值，再逐个继续验证
 
 基础写法（单变量枚举）：
 ```yaml
@@ -835,11 +866,45 @@ rules:
 expression: r0()
 ```
 
+动态列表示例（配合 `output`）：
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /api/templates
+    expression: response.status == 200
+    output:
+      id_matches: '"\"id\":\"(?P<tid>[0-9]+)\"".bsubmatchall(response.body)'
+
+  r1:
+    brute:
+      mode: clusterbomb
+      commit: winner
+      continue: false
+      template_id: id_matches["tid"]
+    request:
+      method: GET
+      path: /api/check?id={{template_id}}
+    expression: response.status == 200 && response_text.icontains("success")
+expression: r0() && r1()
+```
+
 `commit` / `continue` 语义（决定命中后“保留哪一次尝试”的变量与 request/response）：
 - `commit: winner` / `first`：保留**首次命中**的那次变量与 request/response（默认）
 - `commit: last`：保留**最后一次命中**的那次变量与 request/response（通常配合 `continue: true`）
 - `commit: none`：不保留 brute payload 变量，但仍保留命中的 request/response（避免污染后续规则）
 - `continue: false`：一旦命中就停止枚举；`continue: true`：命中后继续枚举
+
+组合理解：
+- `commit: winner/first` + `continue: false`：命中即停，保留当前这次命中结果
+- `commit: winner/first` + `continue: true`：继续枚举，但最终保留第一次命中结果
+- `commit: last` + `continue: true`：继续枚举，最终保留最后一次命中结果
+- `commit: none`：不会把 brute 变量提交到全局变量里，但命中的 request/response 仍可用于后续判断
+
+补充说明：
+- `brute` 既支持 YAML 里直接写死的静态列表，也支持引用运行期表达式求值出来的字符串列表
+- `winner` 和 `first` 目前是同义配置
 
 运行时保护：
 - `--brute-max-requests`：限制每条规则 brute 的最大请求数（默认 5000，设置为 0 表示不限制）

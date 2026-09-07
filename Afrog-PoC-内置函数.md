@@ -32,6 +32,7 @@
 | [日期](#date) | year()/shortyear()/month()/day()/timestamp_second()/timestamp_milli() |
 | [versionCompare](#versioncompare) | versionCompare(v1, op, v2) |
 | [bsubmatch](#bsubmatch) | "re".bsubmatch(response.body) |
+| [bsubmatchall](#bsubmatchall) | "re".bsubmatchall(response.body) |
 | [bmatches](#bmatches) | "re".bmatches(response.body) |
 | [bcount](#bcount) | "re".bcount(response.body) |
 | [rmatches](#rmatches) | "re".rmatches(response_text) |
@@ -73,6 +74,39 @@ expression: r0()
 与 brute 相关的变量：
 - brute payload 变量：例如上例的 `p`，可直接在模板里引用 `{{p}}`
 - 截断标记：`__brute_truncated_<rule>`（bool），例如 `__brute_truncated_r0`
+
+`commit` / `continue` 语义：
+- `commit: winner`：保留第一组命中的变量、请求和响应
+- `commit: first`：当前实现与 `winner` 等价
+- `commit: last`：如果有多次命中，保留最后一次命中的结果
+- `commit: none`：不保留 brute 变量本身，但保留命中的请求和响应
+- `continue: false`：命中即停
+- `continue: true`：继续把列表跑完，再按 `commit` 决定最终保留哪次结果
+
+动态列表示例（配合 `output`）：
+
+```yaml
+rules:
+  r0:
+    request:
+      method: GET
+      path: /api/templates
+    expression: response.status == 200
+    output:
+      id_matches: '"\"id\":\"(?P<tid>[0-9]+)\"".bsubmatchall(response.body)'
+
+  r1:
+    brute:
+      mode: clusterbomb
+      commit: winner
+      continue: false
+      template_id: id_matches["tid"]
+    request:
+      method: GET
+      path: /api/check?id={{template_id}}
+    expression: response.status == 200 && response_text.icontains("success")
+expression: r0() && r1()
+```
 
 ### randomInt
 
@@ -1019,6 +1053,56 @@ Date: Mon, 11 Dec 2023 06:06:42 GMT
 ...
 </body></html>
 ```
+
+### bsubmatchall
+
+正则表达式处理中的一个函数，用于提取所有匹配到的命名分组内容。
+
+返回值：`map[string][]string`
+
+常见使用场景：
+
+- 响应里存在多个相同字段（如多个 `id`、`token`、`name`），需要全部提取出来
+- 配合 `brute` 遍历动态提取到的列表，对每个候选值继续验证
+
+示例：
+
+```yaml
+id: bsubmatchall-demo
+
+info:
+  name: Regex bsubmatchall Demo
+  author: zan8in
+  severity: info
+
+rules:
+  r0:
+    request:
+      method: GET
+      path: /api/templates
+    expression: response.status == 200
+    output:
+      id_matches: '"\"id\":\"(?P<tid>[0-9]+)\"".bsubmatchall(response.body)'
+
+  r1:
+    brute:
+      mode: clusterbomb
+      commit: winner
+      continue: false
+      template_id: id_matches["tid"]
+    request:
+      method: GET
+      path: /api/check?id={{template_id}}
+    expression: response.status == 200 && response_text.icontains("success")
+expression: r0() && r1()
+```
+
+说明：
+
+- `id_matches` 的类型是 `map[string][]string`
+- `id_matches["tid"]` 返回一个列表，例如 `["11", "22", "33"]`
+- 如果只需要第一个匹配值，还是用 `bsubmatch`
+- 如果响应体是中文或带 `charset=`，更推荐用 `submatchall(response_text)`
 
 ### bmatches
 
