@@ -842,6 +842,25 @@ rules:
 expression: r0()
 ```
 
+最小写法的默认值：
+如果你只写 payload 变量，没有显式写 `mode`、`commit`、`continue`，默认等价于：
+
+```yaml
+brute:
+  mode: clusterbomb
+  commit: winner
+  continue: false
+  p:
+    - /
+    - /jeecg-boot
+```
+
+这表示：
+- 默认按 `clusterbomb` 方式遍历
+- 命中后保留第一组命中的变量、请求和响应
+- 默认命中即停，不再继续尝试后续 payload
+- 如果只有一个变量，例如 `p`，实际效果就是按列表顺序一个个执行
+
 多变量枚举：
 - `mode: clusterbomb`：按变量顺序做笛卡尔积组合（请求量=各列表长度相乘）
 - `mode: pitchfork`：按索引对齐组合（请求量=min(各列表长度)）

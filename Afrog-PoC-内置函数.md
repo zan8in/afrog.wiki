@@ -71,6 +71,25 @@ rules:
 expression: r0()
 ```
 
+默认值：
+如果你只写 payload 变量，没有显式写 `mode`、`commit`、`continue`，默认等价于：
+
+```yaml
+brute:
+  mode: clusterbomb
+  commit: winner
+  continue: false
+  p:
+    - /
+    - /jeecg-boot
+```
+
+含义：
+- 默认使用 `clusterbomb`
+- 默认使用 `winner`
+- 默认 `continue: false`
+- 如果只有一个变量，实际就是按列表顺序逐个执行，命中后立即停止
+
 与 brute 相关的变量：
 - brute payload 变量：例如上例的 `p`，可直接在模板里引用 `{{p}}`
 - 截断标记：`__brute_truncated_<rule>`（bool），例如 `__brute_truncated_r0`
