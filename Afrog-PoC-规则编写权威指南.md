@@ -1,5 +1,13 @@
 <div style="display: flex; gap: 24px; align-items: flex-start;">
 
+> 提示：这份 Wiki 页面将逐步迁移到主仓库的新文档树。建议优先阅读：
+>
+> - [PoC 快速开始](https://github.com/zan8in/afrog/blob/main/docs/zh/poc/quickstart.md)
+> - [PoC 语法参考](https://github.com/zan8in/afrog/blob/main/docs/zh/poc/syntax.md)
+> - [requires 指纹门控](https://github.com/zan8in/afrog/blob/main/docs/zh/poc/requires.md)
+> - [brute 机制](https://github.com/zan8in/afrog/blob/main/docs/zh/poc/brute.md)
+> - [OOB 带外检测](https://github.com/zan8in/afrog/blob/main/docs/zh/poc/oob.md)
+
 <!-- 右侧内容 -->
 <div style="flex: 1; min-width: 0;">
 

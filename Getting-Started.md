@@ -9,18 +9,19 @@ A Security Tool for Bug Bounty, Pentest and Red Teaming.
 you can install it with:
 
 ```sh [Binary]
-$ https://github.com/zan8in/afrog/releases
+https://github.com/zan8in/afrog/releases
 ```
 
 ```sh [Github]
-$ git clone https://github.com/zan8in/afrog.git
-$ cd afrog
-$ go run cmd/afrog/main.go
-$ ./afrog -h
+git clone https://github.com/zan8in/afrog.git
+cd afrog
+go mod tidy
+go build -o afrog cmd/afrog/main.go
+./afrog -h
 ```
 
 ```sh [Go]
-$ go install -v https://github.com/zan8in/afrog/cmd/afrog@latest
+go install -v https://github.com/zan8in/afrog/cmd/afrog@latest
 ```
 
 ## Running afrog

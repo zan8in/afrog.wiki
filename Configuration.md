@@ -1,5 +1,13 @@
 The first time you start afrog, it will automatically create a configuration file called `afrog-config.yaml`, which will be saved in the current user directory under `$HOME/.config/afrog/afrog-config.yaml`.
 
+> Note: this Wiki page is being superseded by the new docs tree in the main repository.
+>
+> Start here:
+>
+> - [Chinese docs index](https://github.com/zan8in/afrog/blob/main/docs/zh/index.md)
+> - [配置文件说明](https://github.com/zan8in/afrog/blob/main/docs/zh/user-guide/configuration.md)
+> - [OOB 带外检测](https://github.com/zan8in/afrog/blob/main/docs/zh/poc/oob.md)
+
 ## Configuration file
 
 The first time you start afrog, it will automatically create a configuration file called `afrog-config.yaml`, which will be saved in the current user directory under `$HOME/.config/afrog/afrog-config.yaml`.

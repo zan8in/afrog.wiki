@@ -1,5 +1,12 @@
 # Targets
 
+> Note: this Wiki page is being superseded by the new docs tree in the main repository.
+>
+> Start here:
+> - [Chinese docs index](https://github.com/zan8in/afrog/blob/main/docs/zh/index.md)
+> - [CLI 参数总览](https://github.com/zan8in/afrog/blob/main/docs/zh/reference/cli-options.md)
+> - [配置文件说明](https://github.com/zan8in/afrog/blob/main/docs/zh/user-guide/configuration.md)
+
 ## Target
 
 To specify the scanning target, use the `-target` or `-t` command. The input can be a complete URL (e.g., `http(s)://example.com`) or a domain name or IP address (e.g., `192.168.66.100`, `example.com`). If the target is provided in the latter format, afrog will automatically detect the HTTP(S) protocol and fill in the correct protocol before initiating the PoC scan.

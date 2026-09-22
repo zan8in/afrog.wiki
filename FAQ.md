@@ -1,5 +1,13 @@
 ### I can not run it
 
+> Note: this Wiki page is being superseded by the new docs tree in the main repository.
+>
+> Start here:
+>
+> - [Chinese docs index](https://github.com/zan8in/afrog/blob/main/docs/zh/index.md)
+> - [第一次扫描](https://github.com/zan8in/afrog/blob/main/docs/zh/getting-started/first-scan.md)
+> - [SDK 常见问题](https://github.com/zan8in/afrog/blob/main/docs/zh/sdk/faq.md)
+
 Hi,
 i setup it using git clone then iam trying to run it but i do not know why or what should i do next.
 Any help about the next steps to run it ?
